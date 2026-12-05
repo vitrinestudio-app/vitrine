@@ -240,10 +240,11 @@ jobs:
             export APPLE_CERTIFICATE_PASSWORD="$S_APPLE_CERTIFICATE_PASSWORD"
             [ -n "$S_APPLE_SIGNING_IDENTITY" ] && export APPLE_SIGNING_IDENTITY="$S_APPLE_SIGNING_IDENTITY"
           fi
-          if [ "${{ steps.secrets.outputs.apple_cert }}" = "true" ] && [ "${{ steps.secrets.outputs.apple_api }}" = "true" ]; then
-            # Tauri wants the App Store Connect API key as a file.
-            umask 077
-            printf '%s\n' "$S_APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          if [ "$RUNNER_OS" = "macOS" ] && [ "${{ steps.secrets.outputs.apple_cert }}" = "true" ] && [ "${{ steps.secrets.outputs.apple_api }}" = "true" ]; then
+            # Tauri wants the App Store Connect API key as a file. The umask
+            # stays in the subshell: leaked into the build it made every
+            # AppDir folder 0700, which appimagetool rejects.
+            (umask 077 && printf '%s\n' "$S_APPLE_API_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8")
             export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
             export APPLE_API_KEY="$S_APPLE_API_KEY"
             export APPLE_API_ISSUER="$S_APPLE_API_ISSUER"
