@@ -9,7 +9,8 @@ platform, plus the `signing-<platform>.txt` status lines) and writes into DIR:
 - latest.json      Tauri updater manifest (only platforms with a `.sig`;
                    skipped entirely when no updater signature exists)
 - SHA256SUMS.txt   checksums of every release file (`sha256sum -c` format)
-- RELEASE_NOTES.md draft release notes (edit in the GitHub draft)
+- RELEASE_NOTES.md draft release notes (edit in the GitHub draft); the
+                   `## [<version>]` section of CHANGELOG.md, when there is one
 
 Standard library only (runs on the GitHub runner's python3).
 """
@@ -37,6 +38,26 @@ def sha256(path: pathlib.Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
+
+
+def changelog_section(version: str) -> str:
+    """The body of the `## [<version>]` section of CHANGELOG.md (headings
+    one level down), or "" when the file or the section is missing."""
+    path = pathlib.Path(__file__).resolve().parents[2] / "CHANGELOG.md"
+    if not path.is_file():
+        return ""
+    out, inside = [], False
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("## "):
+            if inside:
+                break
+            inside = line.startswith(f"## [{version}]")
+            continue
+        if inside:
+            if line.startswith("[") and "]: http" in line:
+                continue
+            out.append("#" + line if line.startswith("### ") else line)
+    return "\n".join(out).strip()
 
 
 def main() -> int:
@@ -95,9 +116,15 @@ def main() -> int:
         return f"[`{name}`]({base}/{name})" if (dist / name).is_file() else "–"
 
     unsigned = [s for s in signing if "unsigned" in s or "not notarized" in s]
+    changes = changelog_section(args.version)
+    highlights = (
+        changes
+        if changes
+        else f"<!-- CHANGELOG.md has no section [{args.version}]: add the highlights here. -->"
+    )
     notes = f"""## Vitrine Studio {args.version}
 
-<!-- Owner: replace this line with the highlights of the release. -->
+{highlights}
 
 ### Downloads
 

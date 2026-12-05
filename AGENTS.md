@@ -65,6 +65,7 @@ explanation: `website/content/en/docs/concepts.md`. "ADR 00NN" and
 | `.signpath/` | Windows signing configuration drafts (dormant) |
 | `deny.toml`, `about.toml` | licence allow-list (`cargo deny`), third-party notices (cargo-about) |
 | `ARCHITECTURE.md` | binding description of the system; decision index (§14) and decision log (§15) |
+| `CHANGELOG.md` | user-visible changes per version (`Unreleased` until the release; feeds the release notes) |
 | `docs/archive/` | historical: the German concept `KONZEPT-de.md` and the former ADRs `adr/NNNN-title.md` (+ `adr/images/`), superseded by `ARCHITECTURE.md` |
 | `docs/plan/` | `STATUS.md` (state + decision log), `phase-N.md` task lists, `phase-N.2.md` = a finished side work package of phase N |
 | `docs/guide/` | `NOTES.md` (user-guide notes), `frame-packs.md` |
@@ -91,7 +92,7 @@ Version: `[workspace.package] version` in `Cargo.toml` is the single source.
 | Website page or text | `website/content/en/` **and** `website/content/de/` (same file name); UI strings `website/i18n/{en,de}.yaml`; landing texts in the front matter of `content/<lang>/_index.md` |
 | Gallery API | `crates/api-server/src/routes/<area>.rs`, `docs/api/API.md`; deployment changes in `docs/api/DEPLOY.md` |
 | Upload flow | `crates/app/src/upload/`, store clients in `crates/publish/src/{apple,google}` (ADR 0017–0019) |
-| Release process | `.github/workflows/release.yml`, `scripts/release/`, `docs/dev/releasing.md` |
+| Release process | `.github/workflows/release.yml`, `scripts/release/`, `docs/dev/releasing.md`, `CHANGELOG.md` |
 | Architecture decision | the relevant section of `ARCHITECTURE.md` + a dated row in its decision log (§15; next number = last row + 1); no new ADR files |
 
 ## Rules (must follow)
@@ -163,7 +164,11 @@ Version: `[workspace.package] version` in `Cargo.toml` is the single source.
     the agent skill (`integrations/skill/`) when tools, fields or
     behaviour change;
   - `README.md`, `docs/guide/NOTES.md`, `docs/plan/STATUS.md`, the phase
-    plan (tick what is done).
+    plan (tick what is done);
+  - `CHANGELOG.md` → `## [Unreleased]` for every user-visible change of
+    the app, CLI, MCP or project format (Added / Changed / Fixed /
+    Removed; one line or a short bullet each, written for users). The
+    release copies that section into the release notes.
 
   Grep for the old name/behaviour (`git grep`) to find stale mentions.
 - **Parallel agents / worktrees** (`.claude/worktrees/`):

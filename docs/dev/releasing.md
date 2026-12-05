@@ -190,8 +190,10 @@ The first push creates the package `vitrine-cli` in the organisation. Once:
 1. Make sure `main` is green (CI incl. the `licenses` job).
 2. Bump the version in `Cargo.toml` → `[workspace.package] version`
    (single source: crates, Tauri bundle, `vitrine --version`, About/start
-   screen, updater). Run `cargo build` so `Cargo.lock` follows; commit
-   "Release vX.Y.Z". The first public release is `v1.0.0` (owner decision
+   screen, updater). Run `cargo build` so `Cargo.lock` follows. In
+   `CHANGELOG.md` rename `## [Unreleased]` to `## [X.Y.Z] – YYYY-MM-DD`,
+   add a fresh empty `## [Unreleased]` above it and update the compare
+   links at the bottom. Commit both as "Release vX.Y.Z". The first public release is `v1.0.0` (owner decision
    2026-11-13; no public 0.x).
 3. Tag and push the tag:
    ```sh
@@ -201,8 +203,9 @@ The first push creates the package `vitrine-cli` in the organisation. Once:
    The workflow fails early when the tag and the version differ.
 4. Wait for the workflow (~45–60 min, macOS is the slowest). Approve the
    SignPath requests if Windows signing is on (not the case for now, §4).
-5. Review the **draft release**: write the highlights at the top of the
-   notes, check the signing lines, download one installer per OS.
+5. Review the **draft release**: the notes start with the `[X.Y.Z]`
+   section of `CHANGELOG.md` (`scripts/release/assemble.py`; without one, a
+   placeholder asks for the highlights) – shorten or reword it there, check the signing lines, download one installer per OS.
 6. Publish. From now on `releases/latest/download/latest.json` points to
    it and installed apps (with the real updater key) offer the update.
 7. Website: once the first release is published, flip the downloads
