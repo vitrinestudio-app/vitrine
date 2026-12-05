@@ -88,6 +88,22 @@ sources:
       Feature graphic re-checked 2026-11-11: 1024x500, "JPEG or 24-bit PNG
       (no alpha)", required to publish; no file size limit stated (the
       1024 KB limit there is the icon's). Also in G4.
+  G5:
+    url: https://developer.android.com/google/play/requirements/screenshots-android-cli
+    kind: primary
+    note: >-
+      Foldable screenshots with the Android emulator, checked 2026-12-05:
+      profiles foldable_1_1 (inner 2106x2106, outer 1053x1872 = phone
+      section) and foldable_4_3 (inner 2688x2016, outer 1260x2016 / 2016x1260);
+      required set 1:1 inner + 4:3 inner + 10:16 outer, 16:10 outer optional.
+      Its per-ratio pixel bounds (from 320 px) are looser than G1's 960 px.
+  G6:
+    url: https://developer.android.com/blog/posts/google-play-adaptive-quality-standards
+    kind: primary
+    note: >-
+      Blog 2026-11-18: foldable screenshots can be published in Play Console
+      now; from April 2027 new apps and listing updates must include them
+      (3 foldable screenshots in addition to the 2 phone screenshots).
   G4:
     url: https://support.google.com/googleplay/android-developer/answer/1078870
     kind: primary
@@ -277,6 +293,27 @@ rules:
       One 16:9 PNG (5244x2950) serving both the header and the search
       results placement ("Use header asset in search results"); PNG only.
     sources: [AC1, AC2, AAL]
+
+  google-foldable:
+    label: Google Play foldable screenshots
+    store: google
+    count: {min: 3, max: 8}
+    formats: [png, jpeg]
+    alpha: false
+    sizes: range
+    min_side: 960
+    max_side: 3840
+    aspects: ["1:1", "4:3", "3:4", "16:10", "10:16", "16:9", "9:16"]
+    max_file_size: 8388608
+    note: >-
+      Foldable section of the store listing (G1, checked 2026-12-05): 3 to 8
+      screenshots, each side 960-3840 px, PNG or JPEG up to 8 MB. Required
+      set: at least one 1:1 inner (unfolded), one 4:3 landscape inner and
+      one 10:16 portrait outer (folded) screenshot; the further aspects are
+      for the up to 5 optional extras (G5 lists only 1:1, 4:3, 10:16, 16:10
+      for the section). Games: 4:3 or 3:4 inner and 16:10 or 10:16 outer.
+      Required for new apps and listing updates from April 2027 (G6).
+    sources: [G1, G5, G6]
 
   google-wear:
     label: Google Play Wear OS screenshots
@@ -779,6 +816,65 @@ presets:
     requirement: optional
     status: verified
     sources: [G1, G2]
+
+  # Foldable section: no Android Publisher API image type yet (G2, checked
+  # 2026-12-05), so no upload slot; upload in the Play Console.
+  - id: play-foldable-inner-11
+    label: Google Play foldable, inner 1:1
+    store: google
+    platform: android
+    sizes:
+      portrait: [[2106, 2106]]
+    gallery: play-tablet
+    device: android-fold-square
+    screenshots: android-fold-square-inner
+    rules: google-foldable
+    requirement: optional
+    status: verified
+    note: >-
+      Unfolded inner screen of a square foldable (emulator foldable_1_1).
+      Required from April 2027 (G6). No API image type (G2); upload in the
+      Play Console only.
+    sources: [G1, G2, G5, G6]
+
+  - id: play-foldable-inner-43
+    label: Google Play foldable, inner 4:3
+    store: google
+    platform: android
+    sizes:
+      landscape: [[2688, 2016]]
+    gallery: play-tablet
+    device: android-fold
+    screenshots: android-fold-inner
+    rules: google-foldable
+    requirement: optional
+    status: verified
+    note: >-
+      Unfolded inner screen of a wide foldable, landscape (emulator
+      foldable_4_3); 3:4 portrait is allowed as an optional extra. Required
+      from April 2027 (G6). No API image type (G2); upload in the Play
+      Console only.
+    sources: [G1, G2, G5, G6]
+
+  - id: play-foldable-outer
+    label: Google Play foldable, outer 10:16
+    store: google
+    platform: android
+    sizes:
+      portrait: [[1260, 2016]]
+      landscape: [[2016, 1260]]
+    gallery: play-phone
+    device: android-fold-folded
+    screenshots: android-fold-outer
+    rules: google-foldable
+    requirement: optional
+    status: verified
+    note: >-
+      Folded outer screen, 10:16 portrait (16:10 landscape optional;
+      emulator foldable_4_3). The 9:16 outer screen of square foldables
+      goes into the phone set instead. Required from April 2027 (G6). No
+      API image type (G2); upload in the Play Console only.
+    sources: [G1, G2, G5, G6]
 
   - id: play-chromebook
     label: Google Play Chromebook

@@ -48,7 +48,7 @@ Element kinds and their fields:
 - device: `model` (catalog_devices), `screenshot` (key), `width` (height
   follows), `orientation`, `color` (catalog variant, `@name` or `#hex`),
   `frame`, `fit`, `shadow`, `chrome`, `url`, `fold` (open|folded, foldables
-  such as `iphone-duo`); built-in frames also `bezel_color` (`#hex`, `@name`
+  such as `iphone-duo`, `android-fold`); built-in frames also `bezel_color` (`#hex`, `@name`
   or `match` = housing colour), `bezel_width` (lu per 1000 lu of device
   width, screen shrinks inside), `screen_ring: {color, width}`,
   `island: auto|none`, `island_color` – e.g. a full-colour frame:

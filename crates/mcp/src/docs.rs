@@ -184,7 +184,7 @@ const FIELD_DOCS: &[(&str, &str)] = &[
     ),
     (
         "fold",
-        "open | folded – foldables (e.g. iphone-duo): open = inner display, folded = outer display (default: the model's own state)",
+        "open | folded – foldables (e.g. iphone-duo, android-fold): open = inner display, folded = outer display (default: the model's own state)",
     ),
     (
         "chrome",

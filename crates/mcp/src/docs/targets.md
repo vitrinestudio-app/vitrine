@@ -77,3 +77,12 @@ set `safe_area` on the target when you know it.
 - iPhone Duo: `ios-iphone-duo-inner` (open, device `iphone-duo`) and
   `ios-iphone-duo-outer` (folded, `iphone-duo-folded`); a device element's
   `fold: open|folded` switches between the two models.
+- Google Play foldables (section "Foldable" of the store listing, required
+  from April 2027; 3–8 images, sides 960–3840 px): `play-foldable-inner-11`
+  (1:1 inner, 2106×2106, device `android-fold-square`),
+  `play-foldable-inner-43` (4:3 landscape inner, 2688×2016, `android-fold`)
+  and `play-foldable-outer` (10:16 outer, 1260×2016, `android-fold-folded`).
+  Sizes match Google's emulator profiles `foldable_1_1` / `foldable_4_3`.
+  No Play API image type exists for them: these targets export only, upload
+  them in the Play Console. The 9:16 outer screen of a square foldable goes
+  into the phone set.

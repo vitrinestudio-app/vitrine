@@ -136,6 +136,20 @@ fn rows() -> Vec<Vec<Item>> {
                 .accent("#EB5757"),
         ],
         vec![
+            item("android-fold", L, 560.0).accent("#27AE60"),
+            item("android-fold-folded", P, 280.0)
+                .color("sage")
+                .accent("#2F80ED"),
+            item("android-fold-square", P, 500.0)
+                .color("porcelain")
+                .dark()
+                .accent("#F2994A"),
+            item("android-fold-square-folded", P, 250.0).accent("#9B51E0"),
+            item("android-fold-square-folded", L, 500.0)
+                .color("sage")
+                .dark(),
+        ],
+        vec![
             item("watch-ultra", P, 220.0).dark().accent("#F2994A"),
             item("watch-ultra", P, 220.0)
                 .color("black-titanium")
@@ -245,6 +259,9 @@ fn closeups(dir: &Path) -> anyhow::Result<()> {
         item("browser", L, 1200.0).web().dark(),
         item("iphone-duo", L, 1400.0),
         item("iphone-duo-folded", P, 800.0).dark(),
+        item("android-fold", L, 1400.0).color("sage"),
+        item("android-fold-square", P, 1200.0).dark(),
+        item("android-fold-square-folded", P, 700.0).color("porcelain"),
         item("watch-ultra", P, 700.0).dark(),
         item("watch", P, 700.0).color("silver").dark(),
     ];

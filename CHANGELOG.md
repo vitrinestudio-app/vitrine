@@ -28,6 +28,16 @@ release notes (`docs/dev/releasing.md`).
   - `island: none` – no Dynamic Island, notch, punch-hole or front camera;
     `island_color` colours them instead.
 - Device `color` accepts a project colour (`color: "@orange"`).
+- **Android foldables.** Two new book-style frames, each open and folded:
+  *Android foldable 4:3* (`android-fold`, opens to landscape) and *Android
+  foldable 1:1* (`android-fold-square`). **Fold** switches between the
+  states, as with the iPhone Duo.
+- **Google Play foldable targets** for the new Foldable section of the
+  store listing (required from April 2027): `play-foldable-inner-11`
+  (2106×2106), `play-foldable-inner-43` (2688×2016) and
+  `play-foldable-outer` (1260×2016), sized like Google's `foldable_1_1` /
+  `foldable_4_3` emulator profiles. Google Play has no API for these yet:
+  upload them in the Play Console.
 - Check `frame_options_ignored` (info): the new fields are set on an
   imported Apple bezel or frame pack (drawn unchanged), a browser window
   or `none`.

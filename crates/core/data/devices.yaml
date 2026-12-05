@@ -233,6 +233,121 @@ devices:
       sizes: [[1398, 2034]]
       targets: [ios-iphone-duo-outer]
 
+  # Android book-style foldables, two shapes (one model per fold state
+  # each), matching Google Play's foldable screenshot set (checked
+  # 2026-12-05: https://support.google.com/googleplay/android-developer/answer/9866151,
+  # https://developer.android.com/google/play/requirements/screenshots-android-cli):
+  # inner 1:1 and inner 4:3 (landscape) unfolded, outer 10:16 folded.
+  #
+  # Wide foldable, opens to landscape: display sizes of the Android
+  # emulator profile `foldable_4_3` (inner 2688 x 2016, outer 1260 x 2016,
+  # same pixel density); body, bezels, radii, cameras and buttons
+  # estimated (generic shape, no specific product).
+  - id: android-fold
+    label: Android foldable 4:3 (open)
+    class: phone
+    unit: mm
+    natural: landscape
+    orientations: [landscape, portrait]
+    body: {w: 157.4, h: 119.4, radius: 8.0}
+    rim: 0.8
+    display: {x: 2.7, y: 2.7, w: 152.0, h: 114.0, radius: 5.2}
+    hinge: {at: center, w: 1.4}
+    fold: {state: open, other: android-fold-folded}
+    cutouts:
+      - {kind: punch_hole, shape: circle, x: 116.9, y: 4.4, w: 2.6, h: 2.6}
+    buttons:
+      - {name: power, edge: right, at: 24.0, length: 13.0, depth: 0.5}
+      - {name: volume, edge: right, at: 42.0, length: 19.0, depth: 0.5}
+    colors: [midnight, porcelain, sage]
+    default_color: midnight
+    screenshot:
+      aspect: "2688:2016"
+      variant: android-fold-inner
+      sizes: [[2688, 2016]]
+      targets: [play-foldable-inner-43]
+
+  - id: android-fold-folded
+    label: Android foldable 4:3 (folded)
+    class: phone
+    unit: mm
+    natural: portrait
+    orientations: [portrait, landscape]
+    body: {w: 78.7, h: 119.4, radius: 8.0}
+    rim: 0.8
+    display: {x: 4.0, y: 2.7, w: 71.25, h: 114.0, radius: 5.6}
+    hinge: {at: left, w: 2.2}
+    fold: {state: folded, other: android-fold}
+    cutouts:
+      - {kind: punch_hole, shape: circle, x: 38.33, y: 4.4, w: 2.6, h: 2.6}
+    buttons:
+      - {name: power, edge: right, at: 24.0, length: 13.0, depth: 0.5}
+      - {name: volume, edge: right, at: 42.0, length: 19.0, depth: 0.5}
+    colors: [midnight, porcelain, sage]
+    default_color: midnight
+    screenshot:
+      aspect: "1260:2016"
+      variant: android-fold-outer
+      sizes: [[1260, 2016]]
+      targets: [play-foldable-outer]
+
+  # Square foldable, opens to a nearly square portrait body: inner display
+  # of the emulator profile `foldable_1_1` (2106 x 2106); the outer display
+  # uses the tall 1080 x 2424 aspect of current square foldables (the
+  # emulator's 9:16 outer screen belongs to Play's phone section, not the
+  # foldable one). Body proportions from public spec sheets of that class
+  # (about 151 x 155 mm open, 76 x 155 mm folded); bezels, radii, cameras
+  # and buttons estimated.
+  - id: android-fold-square
+    label: Android foldable 1:1 (open)
+    class: phone
+    unit: mm
+    natural: portrait
+    orientations: [portrait, landscape]
+    body: {w: 151.2, h: 155.2, radius: 9.0}
+    rim: 0.8
+    display: {x: 2.6, y: 4.6, w: 146.0, h: 146.0, radius: 6.0}
+    hinge: {at: center, w: 1.4}
+    fold: {state: open, other: android-fold-square-folded}
+    cutouts:
+      - {kind: punch_hole, shape: circle, x: 110.7, y: 6.4, w: 2.8, h: 2.8}
+    buttons:
+      - {name: volume, edge: right, at: 30.0, length: 18.0, depth: 0.5}
+      - {name: power, edge: right, at: 52.0, length: 13.0, depth: 0.5}
+    colors: [midnight, porcelain, sage]
+    default_color: midnight
+    screenshot:
+      aspect: "2106:2106"
+      variant: android-fold-square-inner
+      sizes: [[2106, 2106]]
+      targets: [play-foldable-inner-11]
+
+  - id: android-fold-square-folded
+    label: Android foldable 1:1 (folded)
+    class: phone
+    unit: mm
+    natural: portrait
+    orientations: [portrait, landscape]
+    body: {w: 75.6, h: 155.2, radius: 9.0}
+    rim: 0.8
+    display: {x: 5.0, y: 2.4, w: 67.0, h: 150.38, radius: 6.4}
+    hinge: {at: left, w: 2.2}
+    fold: {state: folded, other: android-fold-square}
+    cutouts:
+      - {kind: punch_hole, shape: circle, x: 37.1, y: 4.2, w: 2.8, h: 2.8}
+    buttons:
+      - {name: volume, edge: right, at: 30.0, length: 18.0, depth: 0.5}
+      - {name: power, edge: right, at: 52.0, length: 13.0, depth: 0.5}
+    colors: [midnight, porcelain, sage]
+    default_color: midnight
+    screenshot:
+      aspect: "1080:2424"
+      variant: android-fold-square-outer
+      sizes: [[1080, 2424], [1080, 2400]]
+      # Taller than Play's 2:1 limit (like android-punchhole): place the
+      # frame on a 9:16 or 1:2 page of the phone set.
+      targets: []
+
   # -------------------------------------------------------------- watches
   # Generic smartwatch shapes; proportions from public case sizes (49 x 44
   # mm rugged, 46 x 39 mm round-cornered) and the store screenshot aspects.

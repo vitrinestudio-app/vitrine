@@ -224,7 +224,9 @@ style and per-family font fallbacks. Element values override style values.
 
 Device elements name a catalog model (`devices.yaml`: `iphone-island`,
 `iphone-notch`, `iphone-home`, `android-punchhole`, `iphone-duo`,
-`iphone-duo-folded`, `watch-ultra`, `watch`, `ipad-modern`, `ipad-home`,
+`iphone-duo-folded`, `android-fold`, `android-fold-folded`,
+`android-fold-square`, `android-fold-square-folded`, `watch-ultra`, `watch`,
+`ipad-modern`, `ipad-home`,
 `android-tablet`, `macbook`, `generic-laptop`, `imac`, `generic-monitor`,
 `browser`, `none`). Width is set, height follows the model. Frame sources
 (§7.3): parametric `stylized` / `detailed` (default `detailed`), imported
@@ -329,9 +331,9 @@ placement?: header|search_results|universal}}` or `{google: {image_type}}`.
 `screenshot_only` (watch, Wear OS) exports each page's largest device's
 screenshot alone. `safe_area` (insets in % of the image) is drawn as a
 dashed box and checked (`text_outside_safe_area`). Presets come from
-`crates/core/data/targets.yaml` (31 presets: iPhone 6.9″…4.7″, Duo, iPad,
-Mac, watches, App Store creatives, Play phone/tablet/Chromebook/Wear/feature
-graphic, web banners).
+`crates/core/data/targets.yaml` (34 presets: iPhone 6.9″…4.7″, Duo, iPad,
+Mac, watches, App Store creatives, Play phone/tablet/foldable/Chromebook/Wear/
+feature graphic, web banners).
 
 ### Other sections
 
@@ -498,7 +500,9 @@ in production), an optional `FrameIndex` (§7.3) and a `TextMeasure`.
    colour if the model has it, `#hex`, else the default colour; frame
    `element.frame → styles.frame → detailed`. `aspect: free` models
    (browser, `none`) take the screenshot's aspect when its size is known.
-   `fold` picks `iphone-duo` / `iphone-duo-folded`. Imported/pack frames
+   `fold` picks the model of the other fold state (`fold:` link in the
+   catalog: `iphone-duo` ↔ `iphone-duo-folded`, `android-fold` ↔
+   `android-fold-folded`, `android-fold-square` ↔ `-square-folded`). Imported/pack frames
    select a bezel (§7.3). `content_scale` scales **devices only** (size,
    pivot offset, shadow) around their `at`.
 7. **Groups** are flattened (`apply_group`): children keep their own page,

@@ -62,9 +62,13 @@ fn geometry_invariants() {
                 "{id}: screen aspect {got} vs {want}"
             );
         }
-        // A landscape screen is landscape-shaped.
+        // A landscape screen is landscape-shaped (or square: the 1:1
+        // foldable).
         if dev.orientation == Orientation::Landscape && dev.device.class != DeviceClass::None {
-            assert!(s.w > s.h, "{id}: landscape screen must be wide");
+            assert!(
+                s.w > s.h || (s.w / s.h - 1.0).abs() < 1e-9,
+                "{id}: landscape screen must be wide"
+            );
         }
         // Outer aspect matches the catalog outer size.
         if !dev.free_aspect {

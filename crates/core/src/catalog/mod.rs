@@ -338,6 +338,50 @@ mod tests {
     }
 
     #[test]
+    fn android_foldables_cover_the_play_foldable_set() {
+        use crate::model::{Fold, PixelSize};
+        // Android foldables cover Play's foldable set: inner 1:1 and 4:3
+        // (emulator profiles foldable_1_1 / foldable_4_3), outer 10:16.
+        for (open_id, folded_id, inner, preset) in [
+            (
+                "android-fold",
+                "android-fold-folded",
+                PixelSize::new(2688, 2016),
+                "play-foldable-inner-43",
+            ),
+            (
+                "android-fold-square",
+                "android-fold-square-folded",
+                PixelSize::new(2106, 2106),
+                "play-foldable-inner-11",
+            ),
+        ] {
+            let open = device(open_id).unwrap();
+            assert_eq!(open.fold_model(Some(Fold::Folded)), Some(folded_id));
+            assert!(open.matches_screenshot(inner), "{open_id}");
+            let p = target_preset(preset).unwrap();
+            assert_eq!(p.device.as_deref(), Some(open_id));
+            assert!(p.slot.is_none(), "no Play API image type for foldables");
+        }
+        let outer = target_preset("play-foldable-outer").unwrap();
+        assert_eq!(outer.default_size(), Some(PixelSize::new(1260, 2016)));
+        assert!(
+            device("android-fold-folded")
+                .unwrap()
+                .matches_screenshot(PixelSize::new(1260, 2016))
+        );
+        let foldable = store_rules("google-foldable").unwrap();
+        assert_eq!(
+            foldable.check_size(PixelSize::new(2106, 2106)),
+            Vec::<String>::new()
+        );
+        assert_ne!(
+            foldable.check_size(PixelSize::new(1080, 2400)),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
     fn check_reports_broken_fold_links() {
         let mut c = catalog().clone();
         let d = c
