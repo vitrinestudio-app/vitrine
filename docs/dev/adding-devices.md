@@ -37,7 +37,8 @@ hand to Claude Code for it.
    (+ colours, + `targets.yaml` cross-references) changes.
 2. **New shape/class** – something the drawing code can't express yet (e.g. a
    TV, a phone with a camera bar in the screen; foldables and watches with
-   crowns exist since 2026-11-10: `iphone-duo`, `watch-ultra`, `watch`). Needs catalog schema additions
+   crowns exist since 2026-11-10: `iphone-duo`, `watch-ultra`, `watch`;
+   Android foldables `android-fold`, `android-fold-square` since 2026-12-05). Needs catalog schema additions
    (`catalog/devices.rs`, validation in `Catalog::check()`) and drawing code in
    `frames/`, plus tests.
 

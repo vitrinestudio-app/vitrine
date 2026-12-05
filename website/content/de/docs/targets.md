@@ -40,6 +40,7 @@ die Daten geprüft sind.
 | `play-phone` | 1080×1920, 1440×2560 | Google-Play-Smartphone 9:16 |
 | `play-phone-2x1` | 1080×2160, 1440×2880 | Google-Play-Smartphone 1:2 |
 | `play-tablet-7`, `play-tablet-10`, `play-chromebook` | | Google Play, große Bildschirme |
+| `play-foldable-inner-11`, `-inner-43`, `-outer` | 2106×2106, 2688×2016, 1260×2016 | Google-Play-Foldables (innen 1:1, innen 4:3, außen 10:16); Upload in der Play Console |
 | `play-wear` | 1024×1024, 384×384 | Wear OS, nur Screenshot |
 | `play-feature-graphic` | 1024×500 | Banner, **Pflicht** für die Veröffentlichung bei Google Play |
 | `ios-header` | 3840×1646 | App-Store-Produktseiten-Header (21:9) |

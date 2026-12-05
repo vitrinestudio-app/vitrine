@@ -19,7 +19,7 @@ and a **frame** (how it is drawn). Three kinds of frames are available:
 
 | Class | Models |
 |---|---|
-| Phones | Phone with island, Phone with notch, Phone with home button, Android phone with punch-hole camera, Foldable phone (open / folded) |
+| Phones | Phone with island, Phone with notch, Phone with home button, Android phone with punch-hole camera, Foldable phone (open / folded), Android foldable 4:3 and 1:1 (open / folded) |
 | Tablets | Tablet without home button, Tablet with home button, Android tablet |
 | Laptops | Notebook (16:10), Laptop (16:9) |
 | Desktops | All-in-one desktop (16:9), Monitor (16:9) |
@@ -268,6 +268,28 @@ display, landscape by nature) and *Foldable phone (folded)*
 `ios-iphone-duo-inner` and `ios-iphone-duo-outer` export the matching sizes;
 Apple accepts them only through the App Asset Library (see
 [Store upload](../store-upload/#app-store-upload-method)).
+
+## Android foldables
+
+Google Play has its own **Foldable** section in the store listing (required
+for new apps and listing updates from April 2027). It wants at least one
+square inner screenshot (1:1), one landscape inner screenshot (4:3) and one
+portrait outer screenshot (10:16). Vitrine Studio has two book-style
+foldables for it, each with an open and a folded model:
+
+| Model | Displays | Preset |
+|---|---|---|
+| *Android foldable 4:3* (`android-fold`, opens to landscape) | inner 2688×2016, outer 1260×2016 | `play-foldable-inner-43`, `play-foldable-outer` |
+| *Android foldable 1:1* (`android-fold-square`, nearly square) | inner 2106×2106, outer 1080×2424 | `play-foldable-inner-11` |
+
+The sizes match Google's Android emulator profiles `foldable_4_3` and
+`foldable_1_1`, so the emulator's captures fit the frames exactly. **Fold**
+in the inspector switches between open and folded, as with the iPhone Duo.
+The tall outer screen of the square foldable belongs in Play's phone set:
+place it on a 9:16 page like any Android phone.
+
+Google Play has no API slot for foldable screenshots yet: the three presets
+export the images, and you upload them in the Play Console.
 
 ## Watches and Wear OS
 

@@ -21,7 +21,7 @@ gibt drei Arten von Frames:
 
 | Klasse | Modelle |
 |---|---|
-| Smartphones | Phone with island, Phone with notch, Phone with home button, Android phone with punch-hole camera, Foldable phone (open / folded) |
+| Smartphones | Phone with island, Phone with notch, Phone with home button, Android phone with punch-hole camera, Foldable phone (open / folded), Android foldable 4:3 und 1:1 (open / folded) |
 | Tablets | Tablet without home button, Tablet with home button, Android tablet |
 | Laptops | Notebook (16:10), Laptop (16:9) |
 | Desktops | All-in-one desktop (16:9), Monitor (16:9) |
@@ -283,7 +283,31 @@ Geräte-Tausch. Die Presets `ios-iphone-duo-inner` und `ios-iphone-duo-outer`
 exportieren die passenden Größen; Apple nimmt sie nur über die App Asset
 Library an (siehe [Store-Upload](../store-upload/#app-store-upload-method)).
 
-## Uhren und Wear OS {#watches-and-wear-os}
+## Android-Foldables {#android-foldables}
+
+Google Play hat im Store-Eintrag einen eigenen Bereich **Foldable** (Pflicht
+für neue Apps und Aktualisierungen des Eintrags ab April 2027). Verlangt
+werden mindestens ein quadratischer Screenshot des inneren Displays (1:1),
+einer des inneren Displays im Querformat (4:3) und einer des äußeren
+Displays im Hochformat (10:16). Vitrine Studio hat dafür zwei Foldables im
+Buchformat, jeweils mit einem aufgeklappten und einem zugeklappten Modell:
+
+| Modell | Displays | Preset |
+|---|---|---|
+| *Android foldable 4:3* (`android-fold`, klappt quer auf) | innen 2688×2016, außen 1260×2016 | `play-foldable-inner-43`, `play-foldable-outer` |
+| *Android foldable 1:1* (`android-fold-square`, fast quadratisch) | innen 2106×2106, außen 1080×2424 | `play-foldable-inner-11` |
+
+Die Größen entsprechen Googles Android-Emulator-Profilen `foldable_4_3` und
+`foldable_1_1`, Aufnahmen aus dem Emulator passen also genau in die Rahmen.
+**Faltung** im Inspektor wechselt wie beim iPhone Duo zwischen aufgeklappt
+und zugeklappt. Das hohe äußere Display des quadratischen Foldables gehört in
+Plays Smartphone-Set: Setze es wie jedes Android-Smartphone auf eine
+9:16-Seite.
+
+Für Foldable-Screenshots hat Google Play noch keinen API-Slot: Die drei
+Presets exportieren die Bilder, hochladen musst du sie in der Play Console.
+
+## Uhren und Wear OS {#watches-and-wear-os} {#watches-and-wear-os}
 
 App Store und Google Play wollen für Uhren **reine App-Screenshots** – ohne
 Rahmen, Text und Hintergrund. Die Uhren-Presets (`watch-ultra`,

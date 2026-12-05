@@ -70,7 +70,8 @@ current state and the release plan in
 **Devices & frames**
 
 - iPhone (including the foldable iPhone Duo, open or folded), iPad, Mac,
-  Android phones and tablets, Chromebook, Apple Watch and Wear OS
+  Android phones, foldables (4:3 and 1:1, open or folded) and tablets,
+  Chromebook, Apple Watch and Wear OS
   (screenshot-only exports), browser windows and notebooks.
 - **Parametric frames** in two styles, **Apple Product Bezels** you import
   yourself, or **your own frame packages** (PNG/SVG + `frame.yaml`). No

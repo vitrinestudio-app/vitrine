@@ -95,7 +95,7 @@ features:
       text: "Hintergründe, Bänder und Geräte laufen über die Seitenlücken. Was in einer Lücke liegt, fehlt im Export – genau wie der Store es zeigt."
     - icon: devices
       title: "Jede Geräteklasse"
-      text: "iPhone (auch das faltbare iPhone Duo), iPad, Mac, Android-Smartphones und -Tablets, Apple Watch und Wear OS, Browserfenster und Notebooks."
+      text: "iPhone (auch das faltbare iPhone Duo), iPad, Mac, Android-Smartphones, -Foldables und -Tablets, Apple Watch und Wear OS, Browserfenster und Notebooks."
     - icon: frame
       title: "Geräterahmen, dreifach"
       text: "Eingebaute, parametrisch gezeichnete Rahmen, selbst heruntergeladene Apple Product Bezels oder eigene Rahmenpakete (PNG/SVG + `frame.yaml`)."

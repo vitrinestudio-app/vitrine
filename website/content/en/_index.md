@@ -95,7 +95,7 @@ features:
       text: "Backgrounds, bands and devices run across page gaps. Content inside a gap is left out of the export – exactly like the store shows it."
     - icon: devices
       title: "Every device class"
-      text: "iPhone (including the foldable iPhone Duo), iPad, Mac, Android phones and tablets, Apple Watch and Wear OS, browser windows and notebooks."
+      text: "iPhone (including the foldable iPhone Duo), iPad, Mac, Android phones, foldables and tablets, Apple Watch and Wear OS, browser windows and notebooks."
     - icon: frame
       title: "Device frames, three ways"
       text: "Built-in frames drawn parametrically, Apple Product Bezels you download and import yourself, or your own frame packs (PNG/SVG + `frame.yaml`)."

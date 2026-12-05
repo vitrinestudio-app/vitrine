@@ -31,6 +31,10 @@ Vitrine's target presets carry the exact pixel sizes; prefer them over this list
 - Tablets/Chromebooks: ≥ 4, 1080–7680 px, 9:16 or 16:9. Keep non-UI text away from edges
   (may be cropped on some surfaces).
 - Wear OS: 1:1, ≥ 384 px, UI only – no frame, text, graphics or background.
+- Foldables (section "Foldable", required from April 2027): 3–8 images, sides 960–3840 px;
+  at least one 1:1 inner, one 4:3 landscape inner and one 10:16 portrait outer screenshot
+  (presets `play-foldable-inner-11`, `-inner-43`, `-outer`; devices `android-fold-square`,
+  `android-fold`, `android-fold-folded`). No Play API slot: export, upload in the Play Console.
 - Show the real app; prioritise UI in the first three. Taglines only when needed and
   **≤ 20 % of the image**; no small fonts, no competing backgrounds.
 - Avoid: "Best", "#1", "Top", "New", "Free", "Discount", "Sale", "Million Downloads", prices,

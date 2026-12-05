@@ -140,6 +140,7 @@ Typical target set for both stores (presets from `catalog_targets`; add with
 | App Store iPad 13″ | `ios-ipad-13` | 2064×2752 | ios-tablet | required if the app runs on iPad |
 | Play phone | `play-phone` | 1080×1920 (9:16) | android-phone | required (≥ 2 images); `device_map` → Android frames, own variant |
 | Play 10″ tablet | `play-tablet-10` | 1440×2560 | android-tablet | optional |
+| Play foldable | `play-foldable-inner-11`, `-inner-43`, `-outer` | 2106×2106, 2688×2016 (landscape), 1260×2016 | android-fold-square-inner, android-fold-inner, android-fold-outer | optional, required from April 2027; no API slot (Play Console upload) |
 | Play feature graphic | `play-feature-graphic` | 1024×500 | – | required; `banner_add` |
 
 - **One upload target per store slot.** Portrait and landscape targets of the same device

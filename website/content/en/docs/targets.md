@@ -37,6 +37,7 @@ Badges show whether the store **requires** the set (*required*, *conditional*,
 | `play-phone` | 1080×1920, 1440×2560 | Google Play phone 9:16 |
 | `play-phone-2x1` | 1080×2160, 1440×2880 | Google Play phone 1:2 |
 | `play-tablet-7`, `play-tablet-10`, `play-chromebook` | | Google Play large screens |
+| `play-foldable-inner-11`, `-inner-43`, `-outer` | 2106×2106, 2688×2016, 1260×2016 | Google Play foldables (inner 1:1, inner 4:3, outer 10:16); upload in the Play Console |
 | `play-wear` | 1024×1024, 384×384 | Wear OS, screenshot only |
 | `play-feature-graphic` | 1024×500 | banner, **required** to publish on Google Play |
 | `ios-header` | 3840×1646 | App Store product page header (21:9) |
