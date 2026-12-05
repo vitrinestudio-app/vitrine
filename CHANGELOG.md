@@ -13,6 +13,14 @@ release notes (`docs/dev/releasing.md`).
 
 ## [Unreleased]
 
+### Fixed
+
+- **In-app update no longer hangs on "Installing…"** (macOS, Linux) when
+  the MCP server is switched on: the update was installed, but the app did
+  not restart. Updating *from* 1.1.0 and later is fixed; when updating from
+  an older version hangs, quit the app and start it again – the new version
+  is already installed.
+
 ## [1.1.0] – 2026-12-05
 
 ### Added

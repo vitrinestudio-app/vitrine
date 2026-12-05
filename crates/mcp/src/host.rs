@@ -303,8 +303,18 @@ impl McpHost {
         let _ = r
             .accept_done
             .recv_timeout(std::time::Duration::from_secs(2));
-        r.runtime
-            .shutdown_timeout(std::time::Duration::from_millis(500));
+        // Shutting a runtime down blocks, which Tokio refuses (panics) inside
+        // an async context, e.g. an async Tauri command such as the update
+        // install: then shut it down on a plain thread.
+        let shutdown = move || {
+            r.runtime
+                .shutdown_timeout(std::time::Duration::from_millis(500));
+        };
+        if tokio::runtime::Handle::try_current().is_ok() {
+            let _ = std::thread::spawn(shutdown).join();
+        } else {
+            shutdown();
+        }
         self.app.set_mcp_token(None);
         self.app
             .update_mcp_status(vitrine_app::mcp::McpStatus::stopped);
@@ -433,5 +443,34 @@ mod tests {
         let t = new_token().unwrap();
         assert_eq!(t.len(), 43);
         assert_ne!(t, new_token().unwrap());
+    }
+
+    /// `stop` from inside an async task (the update install calls it from
+    /// an async Tauri command) must not panic.
+    #[test]
+    fn stop_inside_an_async_context() {
+        let tmp = tempfile::tempdir().unwrap();
+        let app = Arc::new(
+            AppState::new(
+                vitrine_app::settings::AppPaths::in_dir(tmp.path()),
+                Arc::new(vitrine_app::events::NullSink),
+                Arc::new(vitrine_app::dialogs::NoDialogs),
+            )
+            .without_watcher(),
+        );
+        let host = McpHost::new(app, None, HostOptions::default());
+        host.start().unwrap();
+        let outer = tokio::runtime::Builder::new_multi_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        let stopped = outer.block_on(async move {
+            tokio::spawn(async move {
+                host.stop();
+                host.lock().is_none()
+            })
+            .await
+        });
+        assert!(stopped.unwrap());
     }
 }

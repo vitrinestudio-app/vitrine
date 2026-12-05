@@ -292,8 +292,20 @@ pub async fn install(
         )
         .await
         .map_err(|e| CommandError::internal(format!("cannot install the update: {e}")))?;
-    // macOS/Linux: the new version is in place; start it.
-    if let Some(f) = updater.before_exit.get() {
+    // macOS/Linux: the new version is in place; start it. On a plain
+    // thread: stopping the MCP endpoint shuts its own Tokio runtime down,
+    // which panics inside this async command (the task died silently and
+    // the app hung on "Installing…" after the 1.0.0 → 1.1.0 update).
+    let before_exit = updater.before_exit.get().cloned();
+    let app = app.clone();
+    std::thread::spawn(move || restart_after_install(before_exit.as_deref(), &app));
+    Ok(())
+}
+
+/// Stops what must stop before the exit, then restarts the app. Must not
+/// run inside an async context (see `install`).
+fn restart_after_install(before_exit: Option<&(dyn Fn() + Send + Sync)>, app: &AppHandle) -> ! {
+    if let Some(f) = before_exit {
         f();
     }
     app.restart();
