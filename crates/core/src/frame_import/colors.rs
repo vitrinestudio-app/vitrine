@@ -24,7 +24,8 @@ pub fn remap_color(
     to: &FrameStyle,
     frames: Option<&FrameIndex>,
 ) -> Option<Option<String>> {
-    let color = color.filter(|c| !c.starts_with('#'))?;
+    // Custom colours (`#hex`, `@name`) are kept as they are.
+    let color = color.filter(|c| !c.starts_with('#') && !c.starts_with('@'))?;
     let device = catalog::device(model)?;
     // Choices of the new source: (id, housing rgb).
     let choices: Vec<(String, Option<[u8; 3]>)> = match to.external_source() {

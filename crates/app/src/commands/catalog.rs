@@ -68,6 +68,11 @@ pub struct DeviceInfo {
     /// empty for `aspect: free` models.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub frame: Vec<FrameInfo>,
+    /// The model's bezel width (default of a device element's
+    /// `bezel_width`, lu per 1000 lu of the natural width, rounded to
+    /// 0.1); `None` for models without a bezel (browser, `none`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bezel_width: Option<f64>,
 }
 
 /// Element width the [`FrameInfo`] numbers refer to (lu).
@@ -260,6 +265,10 @@ pub fn catalog_devices(_: &AppState, _: NoArgs) -> CmdResult<Vec<DeviceInfo>> {
                 other: f.other.clone(),
             }),
             frame: frame_info(d),
+            bezel_width: (d.screenshot.aspect.is_some()
+                && !d.browser
+                && d.class != catalog::DeviceClass::None)
+                .then(|| (d.bezel_width() * 10.0).round() / 10.0),
         })
         .collect())
 }

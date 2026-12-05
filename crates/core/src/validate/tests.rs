@@ -1423,3 +1423,110 @@ fn required_sets_follow_the_catalog_data() {
         0
     );
 }
+
+#[test]
+#[allow(clippy::many_single_char_names)]
+fn frame_look_fields_resolve_round_trip_and_follow_styles() {
+    use crate::model::{ColorRef, ElementKind, Rgba};
+    use crate::ops::Op;
+    use crate::resolve::{LookColor, ResolveOptions, ResolvedKind, resolve};
+    let els = r##"
+  - id: ph
+    kind: device
+    page: 0
+    at: {x: 500, y: 1000}
+    width: 800
+    model: iphone-island
+    color: "@brand"
+    bezel_color: match
+    bezel_width: 35
+    screen_ring: {color: "#FFFFFF", width: 7}
+    island: none
+    island_color: "@brand"
+  - id: web
+    kind: device
+    page: 1
+    at: {x: 500, y: 1000}
+    width: 800
+    model: browser
+    bezel_color: "#FF0000""##;
+    let mut p = project(els, "");
+    p.styles
+        .colors
+        .insert("brand".into(), Rgba::rgb(0x22, 0x66, 0xDD));
+    let yaml = crate::io::to_yaml(&p).unwrap();
+    for needle in [
+        r#"color: "@brand""#,
+        "bezel_color: match",
+        "bezel_width: 35",
+        r##"screen_ring: {color: "#FFFFFF", width: 7}"##,
+        "island: none",
+    ] {
+        assert!(yaml.contains(needle), "{needle} missing in\n{yaml}");
+    }
+    assert_eq!(crate::io::project_from_yaml(&yaml).unwrap(), p);
+
+    let s = resolve(&p, "t", "en", &ResolveOptions::new(&NoAssets)).unwrap();
+    let e = s.element("ph").unwrap();
+    let ResolvedKind::Device(d) = &e.props else {
+        panic!()
+    };
+    assert!(
+        matches!(d.color, crate::resolve::DeviceColor::Custom(c) if c == Rgba::rgb(0x22, 0x66, 0xDD))
+    );
+    assert_eq!(d.look.bezel_color, Some(LookColor::Match));
+    assert!(d.look.hide_island);
+    assert_eq!(d.look.screen_ring.unwrap().width, 7.0);
+    // The bezel is 35 ‰ of the width; the outer size stays.
+    let catalog = crate::catalog::catalog().device("iphone-island").unwrap();
+    assert!(
+        (catalog.bezel_width() - 35.0).abs() > 5.0,
+        "{}",
+        catalog.bezel_width()
+    );
+    assert!((d.device.bezel_width() - 35.0).abs() < 1e-9);
+    assert!((e.size.y / e.size.x - catalog.outer_size().h / catalog.outer_size().w).abs() < 1e-9);
+    assert!(d.device.display.w > catalog.display.w);
+
+    // A browser has no bezel: ignored with an info.
+    let r = run(&p);
+    let f = find(&r, FindingCode::FrameOptionsIgnored);
+    assert_eq!(f.level, Severity::Info);
+    assert_eq!(f.element.as_ref(), Some(&ElementId::new("web")));
+
+    // Renaming the colour follows into `color` and the part colours.
+    p.apply(Op::RenameStyle {
+        kind: crate::model::StyleKind::Color,
+        from: "brand".into(),
+        to: "sky".into(),
+    })
+    .unwrap();
+    let ElementKind::Device(dp) = &p.canvases[0].elements[0].kind else {
+        panic!()
+    };
+    assert_eq!(dp.color.as_deref(), Some("@sky"));
+    assert_eq!(
+        dp.island_color,
+        Some(crate::model::PartColor::Color(ColorRef::Named(
+            "sky".into()
+        )))
+    );
+    // An unknown token is refused by the ops.
+    let bad = crate::model::ElementPatch {
+        color: Some(Some("@nope".into())),
+        ..Default::default()
+    };
+    assert!(
+        p.apply(Op::UpdateElement {
+            id: ElementId::new("ph"),
+            patch: bad
+        })
+        .is_err()
+    );
+    // Out-of-range widths do not parse.
+    let wide = els.replace("bezel_width: 35", "bezel_width: 200");
+    let yaml = crate::io::to_yaml(&p)
+        .unwrap()
+        .replace("bezel_width: 35", "bezel_width: 200");
+    assert!(crate::io::project_from_yaml(&yaml).is_err(), "{wide}");
+}

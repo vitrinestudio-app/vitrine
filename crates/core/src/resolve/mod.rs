@@ -29,11 +29,12 @@ pub use lookup::{
     lookup_text,
 };
 pub use scene::{
-    DeviceColor, Diagnostic, DiagnosticCode, Frame, GalleryInfo, ImportedFrame, Level, OutputImage,
-    PageFrame, ResolvedClipShape, ResolvedDevice, ResolvedElement, ResolvedFill, ResolvedGlow,
-    ResolvedImage, ResolvedKind, ResolvedScene, ResolvedScreenshot, ResolvedShadowLayer,
-    ResolvedShape, ResolvedSpanStyle, ResolvedStop, ResolvedStroke, ResolvedText,
-    ResolvedTextStroke, ResolvedTextStyle, ScreenshotSource, TextEffects, TextFrame,
+    DeviceColor, Diagnostic, DiagnosticCode, Frame, FrameLook, GalleryInfo, ImportedFrame, Level,
+    LookColor, LookRing, OutputImage, PageFrame, ResolvedClipShape, ResolvedDevice,
+    ResolvedElement, ResolvedFill, ResolvedGlow, ResolvedImage, ResolvedKind, ResolvedScene,
+    ResolvedScreenshot, ResolvedShadowLayer, ResolvedShape, ResolvedSpanStyle, ResolvedStop,
+    ResolvedStroke, ResolvedText, ResolvedTextStroke, ResolvedTextStyle, ScreenshotSource,
+    TextEffects, TextFrame,
 };
 pub use style::{DEFAULT_FONT, StyleResolver, UNKNOWN_COLOR, builtin_shadow, default_text_style};
 

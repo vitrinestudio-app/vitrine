@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 
 use super::lookup::{lookup_screenshot, lookup_text};
 use super::scene::{
-    DeviceColor, DiagnosticCode, ImportedFrame, ResolvedClipShape, ResolvedDevice, ResolvedElement,
-    ResolvedImage, ResolvedKind, ResolvedShadowLayer, ResolvedShape, ResolvedSpanStyle,
-    ResolvedText, ScreenshotSource, TextFrame,
+    DeviceColor, DiagnosticCode, FrameLook, ImportedFrame, LookColor, LookRing, ResolvedClipShape,
+    ResolvedDevice, ResolvedElement, ResolvedImage, ResolvedKind, ResolvedShadowLayer,
+    ResolvedShape, ResolvedSpanStyle, ResolvedText, ScreenshotSource, TextFrame,
 };
 use super::style::StyleResolver;
 use super::{Diags, ResolveOptions};
@@ -19,8 +19,8 @@ use crate::frame_import::{BezelChoice, select_bezel};
 use crate::geometry::{CanvasLayout, Rect, Vec2};
 use crate::model::{
     Align, AnchorY, Canvas, Clip, DeviceProps, Element, ElementId, ElementKind, ElementPatch,
-    FitMode, FrameStyle, ImageProps, Orientation, PixelSize, Project, Rgba, ShapeKind, ShapeProps,
-    Target, TextProps, VAlign, VariantId,
+    FitMode, FrameStyle, ImageProps, Island, Orientation, PartColor, PixelSize, Project, Rgba,
+    ShapeKind, ShapeProps, Target, TextProps, VAlign, VariantId,
 };
 
 /// Device width when an element sets none, lu.
@@ -573,6 +573,16 @@ impl Walker<'_, '_> {
         // when its size is known. The screenshot is never rotated, so for a
         // rotated model the natural-orientation aspect is inverted.
         let free_aspect = device.screenshot.aspect.is_none();
+        let look = self.frame_look(p, device, imported.as_ref(), d);
+        // `bezel_width`: the screen moves inside the unchanged outer size.
+        let bezeled;
+        let device = match look.bezel_width {
+            Some(w) => {
+                bezeled = device.with_bezel_width(w);
+                &bezeled
+            }
+            None => device,
+        };
         let device = match screenshot.as_ref().and_then(|s| s.size) {
             Some(px) if free_aspect && px.w > 0 && px.h > 0 => {
                 let r = f64::from(px.w) / f64::from(px.h);
@@ -617,6 +627,7 @@ impl Walker<'_, '_> {
                 content_scale: k,
                 shadow,
                 imported,
+                look,
             },
             Vec2::new(width, width * ratio),
         ))
@@ -641,7 +652,7 @@ impl Walker<'_, '_> {
             // No vendor frame exists for this model (browser, Android …).
             return None;
         }
-        let color = p.color.as_deref().filter(|c| !c.starts_with('#'));
+        let color = p.color.as_deref().filter(|c| !c.starts_with(['#', '@']));
         let candidates = self.inp.options.frames.map_or_else(Vec::new, |ix| {
             ix.candidates(
                 source,
@@ -738,6 +749,75 @@ impl Walker<'_, '_> {
         })
     }
 
+    /// The frame look of `p` (bezel colour and width, screen ring,
+    /// island). Only parametric frames with a bezel have one; elsewhere
+    /// the fields are reported as ignored (info).
+    fn frame_look(
+        &self,
+        p: &DeviceProps,
+        device: &Device,
+        imported: Option<&ImportedFrame>,
+        d: &mut Diags,
+    ) -> FrameLook {
+        let set: Vec<&str> = [
+            ("bezel_color", p.bezel_color.is_some()),
+            ("bezel_width", p.bezel_width.is_some()),
+            ("screen_ring", p.screen_ring.is_some()),
+            ("island", p.island.is_some()),
+            ("island_color", p.island_color.is_some()),
+        ]
+        .into_iter()
+        .filter_map(|(f, on)| on.then_some(f))
+        .collect();
+        if set.is_empty() {
+            return FrameLook::default();
+        }
+        let why = if let Some(f) = imported {
+            Some(format!(
+                "the imported `{}` frame is drawn unchanged",
+                f.source
+            ))
+        } else if device.screenshot.aspect.is_none()
+            || device.browser
+            || device.class == crate::catalog::DeviceClass::None
+        {
+            Some(format!("`{}` has no bezel", device.id))
+        } else {
+            None
+        };
+        if let Some(why) = why {
+            let fields = set
+                .iter()
+                .map(|f| format!("`{f}`"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            d.info(
+                DiagnosticCode::FrameOptionsIgnored,
+                format!("{fields} ignored: {why}"),
+            );
+            return FrameLook::default();
+        }
+        let styles = &self.inp.styles;
+        let mut color = |c: &PartColor| match c {
+            PartColor::Match => LookColor::Match,
+            PartColor::Color(c) => LookColor::Color(styles.color(c, d)),
+        };
+        FrameLook {
+            bezel_color: p.bezel_color.as_ref().map(&mut color),
+            bezel_width: p.bezel_width,
+            screen_ring: p
+                .screen_ring
+                .as_ref()
+                .filter(|r| r.width > 0.0)
+                .map(|r| LookRing {
+                    color: color(&r.color),
+                    width: r.width,
+                }),
+            hide_island: p.island == Some(Island::None),
+            island_color: p.island_color.as_ref().map(&mut color),
+        }
+    }
+
     fn device_color(
         &self,
         p: &DeviceProps,
@@ -765,6 +845,18 @@ impl Walker<'_, '_> {
                     default()
                 }
             },
+            // A palette colour of the project (`@brand`).
+            Some(token) if token.starts_with('@') => {
+                if let Some(rgba) = self.inp.styles.styles.colors.get(&token[1..]) {
+                    (DeviceColor::Custom(*rgba), None)
+                } else {
+                    d.warn(
+                        DiagnosticCode::UnknownColor,
+                        format!("unknown colour `{token}`; using the device's default colour"),
+                    );
+                    default()
+                }
+            }
             Some(name) if device.has_color(name) => named(name),
             Some(name) => {
                 let msg = format!(

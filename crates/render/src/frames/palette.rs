@@ -1,7 +1,7 @@
 //! Frame colours: catalog palette entries, free `#hex` colours, helpers.
 
 use vitrine_core::catalog::ColorVariant;
-use vitrine_core::resolve::{DeviceColor, ResolvedDevice};
+use vitrine_core::resolve::{DeviceColor, LookColor, ResolvedDevice};
 
 use crate::paint::{Rgba, hex};
 
@@ -52,7 +52,25 @@ impl Palette {
         }
     }
 
+    /// The palette of `dev`, with a `bezel_color` as the front glass
+    /// colour (the bezel around the display).
     pub fn for_device(dev: &ResolvedDevice) -> Self {
+        let mut p = Self::for_housing(dev);
+        if let Some(c) = dev.look.bezel_color {
+            p.glass = p.part(c);
+        }
+        p
+    }
+
+    /// A frame part colour (`match` = the flat housing colour).
+    pub fn part(&self, c: LookColor) -> Rgba {
+        match c {
+            LookColor::Match => self.body,
+            LookColor::Color(c) => [c.r, c.g, c.b, c.a],
+        }
+    }
+
+    fn for_housing(dev: &ResolvedDevice) -> Self {
         match (&dev.color, &dev.palette) {
             (_, Some(v)) => Self::from_variant(v),
             (DeviceColor::Custom(c), None) => Self::from_color(rgba(*c)),

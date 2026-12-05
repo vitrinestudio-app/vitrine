@@ -160,7 +160,27 @@ const FIELD_DOCS: &[(&str, &str)] = &[
     ),
     (
         "device.color",
-        "string – colour variant of the model (catalog_devices colors; imported frames: vendor colour names) or #RRGGBB",
+        "string – colour variant of the model (catalog_devices colors; imported frames: vendor colour names), @name (styles.colors) or #RRGGBB",
+    ),
+    (
+        "bezel_color",
+        "#RRGGBB | @name | match – colour of the bezel between housing and screen; match = the housing colour (built-in frames only; default: the model's, black)",
+    ),
+    (
+        "bezel_width",
+        "number 0..150 – bezel width in lu per 1000 lu of the device's natural width; the screen shrinks inwards, the outer size stays (default: the model's, catalog_devices bezel_width)",
+    ),
+    (
+        "screen_ring",
+        "{color: #RRGGBB | @name | match, width: 0..100} – narrow ring around the screen inside the bezel, width like bezel_width; part of the frame, not the screen (default none; width 0 = off)",
+    ),
+    (
+        "island",
+        "auto | none – none leaves out Dynamic Island, notch, punch-hole and front camera (default auto)",
+    ),
+    (
+        "island_color",
+        "#RRGGBB | @name | match – colour of island, notch and punch-hole (default black)",
     ),
     (
         "fold",

@@ -27,9 +27,10 @@ pub use checks::Checks;
 pub use color::{ColorRef, Rgba};
 pub use common::{AnchorY, Aspect, Clip, FitMode, PixelSize, Point, VisibleIn};
 pub use element::{
-    Align, Appearance, BackgroundProps, COMMON_FIELDS, Chrome, DeviceProps, Element, ElementKind,
-    ElementKindTag, ElementPatch, ElementWire, FitValue, Fold, GROUP_SCALE_RANGE, GroupProps,
-    ImageProps, LANG_OVERRIDE_FIELDS, Orientation, ShapeKind, ShapeProps, Stroke, StrokeJoin,
+    Align, Appearance, BEZEL_WIDTH_RANGE, BackgroundProps, COMMON_FIELDS, Chrome, DeviceProps,
+    Element, ElementKind, ElementKindTag, ElementPatch, ElementWire, FitValue, Fold,
+    GROUP_SCALE_RANGE, GroupProps, ImageProps, Island, LANG_OVERRIDE_FIELDS, Orientation,
+    PartColor, SCREEN_RING_WIDTH_RANGE, ScreenRing, ShapeKind, ShapeProps, Stroke, StrokeJoin,
     StrokePosition, TextBox, TextFit, TextProps, VAlign,
 };
 pub use fill::{Fill, GradientStop, ImageFillMode};

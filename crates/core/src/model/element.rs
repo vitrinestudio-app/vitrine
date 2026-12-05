@@ -98,8 +98,23 @@ pub struct DeviceProps {
     /// Imported frames: the vendor model whose bezel to use (`iPhone 18
     /// Pro`); `None` = automatic per target (ADR 0012).
     pub bezel: Option<String>,
-    /// Colour variant of the catalog model (`midnight`) or a custom `#RRGGBB`.
+    /// Colour variant of the catalog model (`midnight`), a palette colour
+    /// (`@brand`) or a custom `#RRGGBB`.
     pub color: Option<String>,
+    /// Colour of the bezel between housing and screen (parametric frames;
+    /// `None` = the model's, usually black). `match` = the housing colour.
+    pub bezel_color: Option<PartColor>,
+    /// Width of the bezel in lu per 1000 lu of the device's natural width
+    /// (`None` = the model's). The screen shrinks or grows inside the
+    /// unchanged outer size.
+    pub bezel_width: Option<f64>,
+    /// Narrow ring around the screen inside the bezel (part of the frame).
+    pub screen_ring: Option<ScreenRing>,
+    /// `none` leaves out the Dynamic Island / notch / punch-hole and the
+    /// front camera; `None` = `auto` (as the model has them).
+    pub island: Option<Island>,
+    /// Colour of island, notch and punch-hole (`None` = black).
+    pub island_color: Option<PartColor>,
     /// Foldables: open (inner display) or folded (outer display); `None` =
     /// the state of `model`.
     pub fold: Option<Fold>,
@@ -282,6 +297,11 @@ impl ElementKindTag {
                 "frame",
                 "bezel",
                 "color",
+                "bezel_color",
+                "bezel_width",
+                "screen_ring",
+                "island",
+                "island_color",
                 "fold",
                 "chrome",
                 "url",
@@ -336,6 +356,79 @@ pub const COMMON_FIELDS: [&str; 15] = [
 pub enum Orientation {
     Portrait,
     Landscape,
+}
+
+/// Colour of a frame part (bezel, screen ring, island): `#RRGGBB[AA]`,
+/// `@name` from `styles.colors`, or `match` = the housing colour.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub enum PartColor {
+    Match,
+    Color(ColorRef),
+}
+
+impl PartColor {
+    pub fn parse(s: &str) -> Result<Self, String> {
+        if s == "match" {
+            Ok(Self::Match)
+        } else {
+            ColorRef::parse(s).map(Self::Color).map_err(|_| {
+                format!("invalid colour `{s}`: expected `#RRGGBB`, `@name` or `match`")
+            })
+        }
+    }
+
+    pub fn color_ref(&self) -> Option<&ColorRef> {
+        match self {
+            Self::Match => None,
+            Self::Color(c) => Some(c),
+        }
+    }
+
+    pub fn color_ref_mut(&mut self) -> Option<&mut ColorRef> {
+        match self {
+            Self::Match => None,
+            Self::Color(c) => Some(c),
+        }
+    }
+}
+
+impl std::fmt::Display for PartColor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Match => f.write_str("match"),
+            Self::Color(c) => c.fmt(f),
+        }
+    }
+}
+
+super::fmt::string_serde!(PartColor, "a colour `#RRGGBB`, `@name` or `match`");
+
+/// Narrow ring around a device screen, inside the bezel
+/// (`screen_ring: { color: "#FFFFFF", width: 7 }`). `width` in lu per 1000
+/// lu of the device's natural width, like `bezel_width`; `0` = off.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(remote = "Self", deny_unknown_fields)]
+pub struct ScreenRing {
+    pub color: PartColor,
+    #[serde(serialize_with = "num")]
+    pub width: f64,
+}
+flow_style!(ScreenRing);
+
+/// Allowed `bezel_width` (lu per 1000 lu of device width).
+pub const BEZEL_WIDTH_RANGE: std::ops::RangeInclusive<f64> = 0.0..=150.0;
+/// Allowed `screen_ring.width`.
+pub const SCREEN_RING_WIDTH_RANGE: std::ops::RangeInclusive<f64> = 0.0..=100.0;
+
+/// Camera cutouts of a device frame (`island: auto|none`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Island {
+    /// As the model has them.
+    #[default]
+    Auto,
+    /// No island, notch, punch-hole or front camera (flat frames).
+    None,
 }
 
 /// Fold state of a foldable device model (`fold: open|folded`).
@@ -703,6 +796,20 @@ impl ElementPatch {
                 if let Some(Some(g)) = &mut self.glow {
                     named(&mut g.color);
                 }
+                for c in [
+                    self.bezel_color.as_mut().and_then(Option::as_mut),
+                    self.island_color.as_mut().and_then(Option::as_mut),
+                    self.screen_ring
+                        .as_mut()
+                        .and_then(Option::as_mut)
+                        .map(|r| &mut r.color),
+                ]
+                .into_iter()
+                .flatten()
+                .filter_map(PartColor::color_ref_mut)
+                {
+                    named(c);
+                }
             }
             StyleKind::Text => rename_str(&mut self.style),
             StyleKind::Shadow => rename_str(&mut self.shadow),
@@ -737,6 +844,12 @@ element_fields! {
     frame: FrameStyle,
     bezel: String,
     color: String,
+    bezel_color: PartColor,
+    #[serde(serialize_with = "num")]
+    bezel_width: f64,
+    screen_ring: ScreenRing,
+    island: Island,
+    island_color: PartColor,
     fold: Fold,
     chrome: Chrome,
     url: String,
@@ -788,6 +901,8 @@ fn check_name(field: &str, v: &str) -> Result<(), String> {
 fn check_device_color(v: &str) -> Result<(), String> {
     if v.starts_with('#') {
         Rgba::parse(v).map(|_| ())
+    } else if v.starts_with('@') {
+        ColorRef::parse(v).map(|_| ())
     } else {
         check_name("device colour", v)
     }
@@ -887,12 +1002,38 @@ impl TryFrom<ElementWire> for Element {
                 if w.bezel.as_deref().is_some_and(|b| b.trim().is_empty()) {
                     return Err(format!("element `{}`: `bezel` must not be empty", w.id));
                 }
+                if let Some(b) = w.bezel_width
+                    && !BEZEL_WIDTH_RANGE.contains(&b)
+                {
+                    return Err(format!(
+                        "element `{}`: bezel_width must be within {}..{} (lu per 1000 lu of device width), got {b}",
+                        w.id,
+                        BEZEL_WIDTH_RANGE.start(),
+                        BEZEL_WIDTH_RANGE.end()
+                    ));
+                }
+                if let Some(r) = &w.screen_ring
+                    && !SCREEN_RING_WIDTH_RANGE.contains(&r.width)
+                {
+                    return Err(format!(
+                        "element `{}`: screen_ring width must be within {}..{}, got {}",
+                        w.id,
+                        SCREEN_RING_WIDTH_RANGE.start(),
+                        SCREEN_RING_WIDTH_RANGE.end(),
+                        r.width
+                    ));
+                }
                 ElementKind::Device(DeviceProps {
                     model,
                     orientation: w.orientation,
                     frame: w.frame.clone(),
                     bezel: w.bezel.clone(),
                     color: w.color.clone(),
+                    bezel_color: w.bezel_color.clone(),
+                    bezel_width: w.bezel_width,
+                    screen_ring: w.screen_ring.clone(),
+                    island: w.island,
+                    island_color: w.island_color.clone(),
                     fold: w.fold,
                     chrome: w.chrome,
                     url: w.url.clone(),
@@ -1012,6 +1153,11 @@ impl From<Element> for ElementWire {
             frame: None,
             bezel: None,
             color: None,
+            bezel_color: None,
+            bezel_width: None,
+            screen_ring: None,
+            island: None,
+            island_color: None,
             fold: None,
             chrome: None,
             url: None,
@@ -1054,6 +1200,11 @@ impl From<Element> for ElementWire {
                 w.frame = p.frame;
                 w.bezel = p.bezel;
                 w.color = p.color;
+                w.bezel_color = p.bezel_color;
+                w.bezel_width = p.bezel_width;
+                w.screen_ring = p.screen_ring;
+                w.island = p.island;
+                w.island_color = p.island_color;
                 w.fold = p.fold;
                 w.chrome = p.chrome;
                 w.url = p.url;
@@ -1223,7 +1374,16 @@ impl Element {
                 v.extend(p.stroke.as_ref().map(|s| &s.color));
                 v
             }
-            ElementKind::Device(_) | ElementKind::Image(_) | ElementKind::Group(_) => Vec::new(),
+            ElementKind::Device(p) => [
+                p.bezel_color.as_ref(),
+                p.screen_ring.as_ref().map(|r| &r.color),
+                p.island_color.as_ref(),
+            ]
+            .into_iter()
+            .flatten()
+            .filter_map(PartColor::color_ref)
+            .collect(),
+            ElementKind::Image(_) | ElementKind::Group(_) => Vec::new(),
         }
     }
 
@@ -1244,7 +1404,16 @@ impl Element {
                 v.extend(p.stroke.as_mut().map(|s| &mut s.color));
                 v
             }
-            ElementKind::Device(_) | ElementKind::Image(_) | ElementKind::Group(_) => Vec::new(),
+            ElementKind::Device(p) => [
+                p.bezel_color.as_mut(),
+                p.screen_ring.as_mut().map(|r| &mut r.color),
+                p.island_color.as_mut(),
+            ]
+            .into_iter()
+            .flatten()
+            .filter_map(PartColor::color_ref_mut)
+            .collect(),
+            ElementKind::Image(_) | ElementKind::Group(_) => Vec::new(),
         }
     }
 

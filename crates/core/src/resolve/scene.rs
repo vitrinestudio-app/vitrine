@@ -196,6 +196,55 @@ pub struct ResolvedDevice {
     /// (`frame: imported:<source>` and the frame is installed; ADR 0012).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub imported: Option<ImportedFrame>,
+    /// Bezel colour, screen ring and island of a parametric frame (empty
+    /// for imported frames, which are drawn unchanged). A `bezel_width`
+    /// is already applied to `device`.
+    #[serde(skip_serializing_if = "FrameLook::is_default")]
+    pub look: FrameLook,
+}
+
+/// Look options of a parametric frame (`bezel_color`, `bezel_width`,
+/// `screen_ring`, `island`, `island_color` of a device element), colours
+/// resolved.
+#[derive(Clone, Debug, Default, PartialEq, Serialize)]
+pub struct FrameLook {
+    /// `None` = the model's bezel colour.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bezel_color: Option<LookColor>,
+    /// Bezel width as set (lu per 1000 lu of the natural device width);
+    /// `None` = the model's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub bezel_width: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub screen_ring: Option<LookRing>,
+    /// `island: none`: no island, notch, punch-hole or front camera.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hide_island: bool,
+    /// `None` = black.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub island_color: Option<LookColor>,
+}
+
+impl FrameLook {
+    pub fn is_default(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// A resolved frame part colour.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LookColor {
+    /// The housing colour.
+    Match,
+    Color(Rgba),
+}
+
+/// A resolved screen ring (width > 0, lu per 1000 lu of natural width).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct LookRing {
+    pub color: LookColor,
+    pub width: f64,
 }
 
 /// An installed vendor frame (bezel PNG + screen mask) chosen by resolve.
@@ -713,6 +762,9 @@ pub enum DiagnosticCode {
     /// `clip_to` names a shape homed on another page than the image
     /// (works, but moving pages apart separates them; info).
     ClipToOtherPage,
+    /// Frame look fields (`bezel_color` …) on a device whose frame has no
+    /// bezel to change (imported vendor frame, browser, `none`).
+    FrameOptionsIgnored,
 }
 
 /// An info or warning collected during resolve.

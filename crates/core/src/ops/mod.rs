@@ -916,7 +916,7 @@ impl Project {
             check_color(c, styles)?;
         }
         if let ElementKind::Device(d) = &e.kind {
-            check_device(d, imported_frame_context(canvas, e, d, styles))?;
+            check_device(d, imported_frame_context(canvas, e, d, styles), styles)?;
         }
         if let Some(s) = e.text_style()
             && !styles.text.contains_key(s)
@@ -1083,7 +1083,7 @@ impl Project {
             check_color(c, styles)?;
         }
         if let ElementKind::Device(d) = &e.kind {
-            check_device(d, imported_frame_context(canvas, e, d, styles))?;
+            check_device(d, imported_frame_context(canvas, e, d, styles), styles)?;
         }
         if let Some(s) = e.text_style()
             && !styles.text.contains_key(s)
@@ -1198,13 +1198,19 @@ fn imported_frame_context(canvas: &Canvas, e: &Element, d: &DeviceProps, styles:
         })
 }
 
-/// Device model and colour must exist: a catalog colour variant or a
-/// custom `#RRGGBB`; with an imported frame (`imported`) also any colour
-/// slug (`burgundy`, the vendor's colours).
-fn check_device(d: &DeviceProps, imported: bool) -> Result<(), OpError> {
+/// Device model and colour must exist: a catalog colour variant, a
+/// palette colour `@name` or a custom `#RRGGBB`; with an imported frame
+/// (`imported`) also any colour slug (`burgundy`, the vendor's colours).
+fn check_device(d: &DeviceProps, imported: bool, styles: &Styles) -> Result<(), OpError> {
     let model = catalog::device(&d.model).ok_or_else(|| OpError::UnknownDevice(d.model.clone()))?;
+    if let Some(name) = d.color.as_deref().and_then(|c| c.strip_prefix('@'))
+        && !styles.colors.contains_key(name)
+    {
+        return Err(OpError::UnknownColor(name.to_owned()));
+    }
     if let Some(c) = &d.color
         && !c.starts_with('#')
+        && !c.starts_with('@')
         && !model.has_color(c)
         && !(imported && is_color_slug(c))
     {

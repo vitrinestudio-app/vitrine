@@ -463,6 +463,60 @@ impl Device {
         d
     }
 
+    /// Narrowest bezel around the display in model units (a phone's side
+    /// bezel): the smallest distance between display and body edge.
+    pub fn bezel_width_model(&self) -> f64 {
+        let (d, b) = (&self.display, &self.body);
+        d.x.min(d.y)
+            .min(b.w - d.right())
+            .min(b.h - d.bottom())
+            .max(0.0)
+    }
+
+    /// [`Device::bezel_width_model`] in lu per 1000 lu of the natural outer
+    /// width: the default of a device element's `bezel_width`.
+    pub fn bezel_width(&self) -> f64 {
+        let w = self.outer_size().w;
+        if w > 0.0 {
+            self.bezel_width_model() / w * 1000.0
+        } else {
+            0.0
+        }
+    }
+
+    /// A copy whose narrowest bezel is `per_mille` lu per 1000 lu of the
+    /// natural outer width (`bezel_width` of a device element). Every side
+    /// of the display moves inwards (or outwards) by the same amount, so
+    /// the outer size stays and thicker chins keep their difference; the
+    /// display's corner radius follows (concentric corners) and cutouts
+    /// over the display move with its top edge. The display keeps at least
+    /// a fifth of its size.
+    #[must_use]
+    pub fn with_bezel_width(&self, per_mille: f64) -> Device {
+        let mut d = self.clone();
+        let current = self.bezel_width_model();
+        if !per_mille.is_finite() {
+            return d;
+        }
+        let target = per_mille.max(0.0) / 1000.0 * self.outer_size().w;
+        let max = self.display.w.min(self.display.h) * 0.4;
+        let delta = (target - current).clamp(-current, max);
+        if delta == 0.0 {
+            return d;
+        }
+        d.display.x += delta;
+        d.display.y += delta;
+        d.display.w -= 2.0 * delta;
+        d.display.h -= 2.0 * delta;
+        d.display.radius = (self.display.radius - delta)
+            .clamp(0.0, d.display.w.min(d.display.h) / 2.0)
+            .min(d.body.radius);
+        for c in d.cutouts.iter_mut().filter(|c| c.kind.over_display()) {
+            c.y += delta;
+        }
+        d
+    }
+
     /// Does a screenshot of `size` fit the display within 2 % (in the
     /// orientation the size implies)? Always true for `free` devices.
     pub fn matches_screenshot(&self, size: PixelSize) -> bool {

@@ -205,3 +205,87 @@ fn custom_colors_and_degenerate_sizes_do_not_panic() {
         draw_device(&mut pm.as_mut(), &dev, size, None, Transform::identity());
     }
 }
+
+/// `bezel_color: match` paints the bezel in the housing colour, `island:
+/// none` leaves the island out, `screen_ring` draws around the display.
+#[test]
+fn frame_look_bezel_ring_and_island() {
+    use vitrine_core::catalog::CutoutKind;
+    use vitrine_core::resolve::{LookColor, LookRing};
+    let base = catalog_device(
+        "iphone-island",
+        Orientation::Portrait,
+        FrameStyle::Stylized,
+        Some("#2266DD"),
+    )
+    .expect("model");
+    let mut look = base.clone();
+    look.look.bezel_color = Some(LookColor::Match);
+    look.look.hide_island = true;
+    look.look.screen_ring = Some(LookRing {
+        color: LookColor::Color(vitrine_core::model::Rgba::rgb(255, 255, 255)),
+        width: 8.0,
+    });
+    let w = 400.0;
+    let size = device_size(&base, w);
+    let render = |dev: &ResolvedDevice| {
+        let mut pm = Pixmap::new(w as u32 + 20, size.y as u32 + 20).expect("pixmap");
+        let ts = Transform::from_translate((w / 2.0 + 10.0) as f32, (size.y / 2.0 + 10.0) as f32);
+        draw_device(&mut pm.as_mut(), dev, size, None, ts);
+        pm
+    };
+    let px = |pm: &Pixmap, x: f64, y: f64| {
+        let p = pm
+            .pixel(
+                (x + w / 2.0 + 10.0) as u32,
+                (y + size.y / 2.0 + 10.0) as u32,
+            )
+            .expect("inside");
+        [p.red(), p.green(), p.blue()]
+    };
+    let (plain, styled) = (render(&base), render(&look));
+    let g = device_geometry(&base, size);
+    let (b, s) = (g.outer, g.screen);
+    // Between the rim and the screen on the left, just outside the ring.
+    let ring = 8.0 / 1000.0 * w;
+    let x = (b.x + s.x - ring) / 2.0 + 1.0;
+    assert_eq!(
+        px(&styled, x, 0.0),
+        [0x22, 0x66, 0xDD],
+        "bezel in housing colour"
+    );
+    assert_ne!(
+        px(&plain, x, 0.0),
+        [0x22, 0x66, 0xDD],
+        "default bezel is dark"
+    );
+    assert_eq!(px(&styled, s.x - ring / 2.0, 0.0), [255, 255, 255], "ring");
+    // The island centre: black by default, gone with `island: none`.
+    let d = &base.device;
+    let c = d
+        .cutouts
+        .iter()
+        .find(|c| c.kind == CutoutKind::Island)
+        .expect("island");
+    let k = w / d.outer_size().w;
+    let (ix, iy) = (
+        (c.x + c.w / 2.0 - d.body.w / 2.0) * k,
+        (c.y + c.h / 2.0 - d.outer_size().h / 2.0) * k,
+    );
+    assert_eq!(px(&plain, ix - c.w * k * 0.3, iy), [0, 0, 0]);
+    assert_ne!(px(&styled, ix - c.w * k * 0.3, iy), [0, 0, 0]);
+}
+
+/// `bezel_width` moves the display inside the unchanged body.
+#[test]
+fn bezel_width_keeps_outer_size() {
+    let d = catalog().device("iphone-island").expect("model");
+    for target in [0.0, 20.0, 80.0] {
+        let b = d.with_bezel_width(target);
+        assert!((b.bezel_width() - target).abs() < 1e-9, "{target}");
+        assert_eq!(b.outer_size(), d.outer_size());
+        let dx = b.display.x - d.display.x;
+        assert!((b.display.y - d.display.y - dx).abs() < 1e-9);
+        assert!((d.display.w - b.display.w - 2.0 * dx).abs() < 1e-9);
+    }
+}

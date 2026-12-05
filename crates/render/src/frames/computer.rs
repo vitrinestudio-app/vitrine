@@ -236,6 +236,7 @@ fn lid_face(cx: &mut Ctx<'_, '_>, chin_top: Option<f64>) {
 
 /// Display content and (for `chrome: browser`) the browser bars above it.
 fn display(cx: &mut Ctx<'_, '_>, img: Option<&Pixmap>) {
+    cx.screen_ring();
     if let Some(area) = cx.l.chrome {
         browser::chrome(cx, area);
     }
@@ -243,6 +244,9 @@ fn display(cx: &mut Ctx<'_, '_>, img: Option<&Pixmap>) {
 }
 
 fn camera(cx: &mut Ctx<'_, '_>) {
+    if cx.dev.look.hide_island {
+        return;
+    }
     let d = cx.l.device;
     for c in d.cutouts.iter().filter(|c| c.kind == CutoutKind::Camera) {
         let (x, y) = cx.l.pt(c.x + c.w / 2.0, c.y + c.h / 2.0);

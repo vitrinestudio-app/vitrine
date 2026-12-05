@@ -237,6 +237,7 @@ language; most design findings are **info** – call `validate` to see them.
 | `unknown_screenshot_variant` | info | – | target `screenshots: X` is neither a catalog variant nor an existing folder `screenshots/<lang>/X/` (target languages and their fallbacks): a typo. Own folders are fine |
 | `imported_frame_missing` | info | – | `frame: imported:…` not installed here; parametric frame drawn |
 | `imported_bezel_fallback`, `imported_color_fallback` | info | – | pinned bezel / colour not installed, another used |
+| `frame_options_ignored` | info | – | `bezel_color`, `bezel_width`, `screen_ring`, `island`, `island_color` on a device without a built-in bezel: imported vendor frames are drawn unchanged; browser and `none` have no bezel |
 | `imported_frame_not_stored`, `imported_frames_stored`, `stored_frames_stale` | info | – | imported frames vs project copies (CI) |
 
 ## Store rules and store mapping

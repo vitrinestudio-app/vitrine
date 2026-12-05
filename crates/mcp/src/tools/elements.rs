@@ -32,7 +32,8 @@ All kinds: page (home page, 0-based), lock_page, locked (GUI canvas lock), at {x
 width, height, rotation (degrees, clockwise), pivot {x, y}, anchor_y (top|bottom|center|stretch), \
 opacity (0..1), z (layer), clip (none|page), visible, visible_in {targets, langs}, allow [finding codes meant on purpose]. \
 device: model, orientation (portrait|landscape), frame (stylized|detailed|imported:apple), bezel, \
-color, fold (open|folded, foldables), chrome (none|browser), url, appearance (light|dark), screenshot (key), fit (cover|contain|stretch), shadow. \
+color (catalog variant, @name or #hex), bezel_color (#hex|@name|match), bezel_width (lu per 1000 lu device width), \
+screen_ring {color, width}, island (auto|none), island_color, fold (open|folded, foldables), chrome (none|browser), url, appearance (light|dark), screenshot (key), fit (cover|contain|stretch), shadow. \
 text: text (translation key), style, box {top, left, right, bottom} (margins to the page), align \
 (left|center|right), valign (top|center|bottom), fit {shrink_to, max_lines}, color, font_size, \
 stroke {color, width}, glow {color, radius}, shadow, hyphenate. \

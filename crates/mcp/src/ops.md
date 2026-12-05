@@ -46,8 +46,13 @@ deleted – keep it (e.g. under `.cache/`) to diff the next version.
 
 Element kinds and their fields:
 - device: `model` (catalog_devices), `screenshot` (key), `width` (height
-  follows), `orientation`, `color`, `frame`, `fit`, `shadow`, `chrome`, `url`,
-  `fold` (open|folded, foldables such as `iphone-duo`)
+  follows), `orientation`, `color` (catalog variant, `@name` or `#hex`),
+  `frame`, `fit`, `shadow`, `chrome`, `url`, `fold` (open|folded, foldables
+  such as `iphone-duo`); built-in frames also `bezel_color` (`#hex`, `@name`
+  or `match` = housing colour), `bezel_width` (lu per 1000 lu of device
+  width, screen shrinks inside), `screen_ring: {color, width}`,
+  `island: auto|none`, `island_color` – e.g. a full-colour frame:
+  `{"color": "@brand", "bezel_color": "match", "bezel_width": 35, "island": "none"}`
 - text: `text` (translation key), `style`, `box: {top, left, right, bottom}`
   (margins to the page) or `at` + `width` (+ `height`) for a free box,
   `align`, `valign`, `fit: {shrink_to, max_lines}`, `font_size`, `color`,

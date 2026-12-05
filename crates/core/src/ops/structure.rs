@@ -471,6 +471,13 @@ fn rename_element_refs(e: &mut Element, kind: StyleKind, from: &str, to: &str) {
             for c in e.color_refs_mut() {
                 rename_color(c, from, to);
             }
+            // A device's `color` is a string (catalog variant, `#hex` or
+            // `@name`).
+            if let ElementKind::Device(d) = &mut e.kind
+                && d.color.as_deref().and_then(|c| c.strip_prefix('@')) == Some(from)
+            {
+                d.color = Some(format!("@{to}"));
+            }
         }
         StyleKind::Shadow => {
             if let Some(s) = e.shadow_mut()

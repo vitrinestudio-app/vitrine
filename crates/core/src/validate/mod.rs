@@ -118,6 +118,10 @@ finding_codes! {
     /// The colour is not installed for the imported frame; another
     /// installed colour is drawn.
     ImportedColorFallback = "imported_color_fallback",
+    /// Frame look fields (`bezel_color`, `bezel_width`, `screen_ring`,
+    /// `island`, `island_color`) on a device whose frame has no bezel to
+    /// change: an imported vendor frame (drawn unchanged), browser, `none`.
+    FrameOptionsIgnored = "frame_options_ignored",
     /// A target draws imported frames that are only in this computer's
     /// frame store, not stored in the project: a build server (CI) draws
     /// the parametric frame instead (ADR 0027).

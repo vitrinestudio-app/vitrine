@@ -175,6 +175,7 @@ pub fn catalog_device(
         content_scale: 1.0,
         shadow: Vec::new(),
         imported: None,
+        look: vitrine_core::resolve::FrameLook::default(),
     })
 }
 
@@ -239,6 +240,30 @@ impl Ctx<'_, '_> {
             let r = self.l.screen;
             screen::content(self, &p, r, img);
         }
+    }
+
+    /// `screen_ring`: a band of the ring colour just outside the display
+    /// outline (inside the bezel).
+    pub fn screen_ring(&mut self) {
+        let Some(ring) = self.dev.look.screen_ring else {
+            return;
+        };
+        let w = ring.width / 1000.0 * self.l.device.outer_size().w * self.l.s;
+        if w <= 0.0 {
+            return;
+        }
+        let d = self.l.display;
+        let r = self.l.display_r;
+        let outer = Rect::new(d.x - w, d.y - w, d.w + 2.0 * w, d.h + 2.0 * w);
+        let smooth = self.l.smooth();
+        let (Some(o), Some(i)) = (
+            shapes::rect(outer, shapes::uniform(r + w), smooth),
+            shapes::rect(d, shapes::uniform(r), smooth),
+        ) else {
+            return;
+        };
+        let c = self.pal.part(ring.color);
+        self.fill_even_odd(shapes::ring(&o, &i).as_ref(), &solid(c));
     }
 
     /// Camera lens: dark glass with a bluish depth gradient and a small

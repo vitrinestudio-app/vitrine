@@ -13,8 +13,9 @@ use crate::paint::{Rgba, hex, linear, radial, shader_paint, solid};
 /// housing colour for light housings; mid and dark housings get a near-black
 /// face so the colour shows as the rim (a flat two-tone look).
 fn face(cx: &Ctx<'_, '_>) -> Rgba {
-    // Watches always have a black front around the display.
-    if cx.detailed || cx.l.device.class == DeviceClass::Watch {
+    // Watches always have a black front around the display; `bezel_color`
+    // is the glass colour of the palette.
+    if cx.detailed || cx.dev.look.bezel_color.is_some() || cx.l.device.class == DeviceClass::Watch {
         cx.pal.glass
     } else if luma(cx.pal.body) < 0.6 {
         mix(cx.pal.body, hex("#141416"), 0.7)
@@ -27,6 +28,7 @@ pub fn draw(cx: &mut Ctx<'_, '_>, img: Option<&Pixmap>) {
     buttons(cx);
     housing(cx);
     hinge_spine(cx);
+    cx.screen_ring();
     cx.screen(img);
     crease(cx);
     display_cutouts(cx);
@@ -309,30 +311,43 @@ fn housing(cx: &mut Ctx<'_, '_>) {
         if face != cx.pal.body {
             cx.color(glass.as_ref(), face);
         }
-        // A hairline separates the rim from the face.
-        let line = shade(cx.pal.edge, -0.04);
-        cx.stroke(glass.as_ref(), &solid(line), rim * 0.3);
+        // A hairline separates the rim from the face (not with an own
+        // `bezel_color`: a full-colour frame stays flat).
+        if cx.dev.look.bezel_color.is_none() {
+            let line = shade(cx.pal.edge, -0.04);
+            cx.stroke(glass.as_ref(), &solid(line), rim * 0.3);
+        }
     }
 }
 
 /// Island, notch and punch-hole: drawn over the screenshot.
 fn display_cutouts(cx: &mut Ctx<'_, '_>) {
+    if cx.dev.look.hide_island {
+        return;
+    }
     let d = cx.l.device;
     let face = face(cx);
+    // Cutouts are black unless `island_color` says otherwise.
+    let black = cx
+        .dev
+        .look
+        .island_color
+        .map_or(hex("#000000"), |c| cx.pal.part(c));
     for c in d.cutouts.iter().filter(|c| c.kind.over_display()) {
         match (c.kind, c.shape) {
             (CutoutKind::Notch, _) | (_, CutoutShape::Notch) => {
-                // Cutouts are always black. On a dark face the notch
-                // extends up into the bezel (to the glass edge) so it joins
-                // the face without a seam; on a light face it starts at the
-                // display edge.
-                let top = if luma(face) < 0.25 {
-                    d.rim.min(c.y)
+                // On a face close to the notch colour the notch extends
+                // up into the bezel (to the glass edge) so it joins the
+                // face without a seam; otherwise it starts at the display
+                // edge.
+                let joins = if cx.dev.look.island_color.is_some() {
+                    face == black
                 } else {
-                    c.y
+                    luma(face) < 0.25
                 };
+                let top = if joins { d.rim.min(c.y) } else { c.y };
                 let p = cx.l.path(shapes::notch(c.x, c.y, c.w, c.h, c.radius, top));
-                cx.color(p.as_ref(), hex("#000000"));
+                cx.color(p.as_ref(), black);
                 if cx.detailed {
                     // Speaker slit and front camera inside the notch.
                     let sw = c.w * 0.26;
@@ -348,14 +363,14 @@ fn display_cutouts(cx: &mut Ctx<'_, '_>) {
                 let r = c.w.min(c.h) / 2.0;
                 let (x, y) = cx.l.pt(c.x + c.w / 2.0, c.y + c.h / 2.0);
                 let rs = r * cx.l.s;
-                cx.color(shapes::circle(x, y, rs).as_ref(), hex("#000000"));
+                cx.color(shapes::circle(x, y, rs).as_ref(), black);
                 if cx.detailed {
                     cx.lens(x, y, rs * 0.62);
                 }
             }
             _ => {
                 let r = cx.l.rect(&c.rect());
-                cx.color(shapes::pill(r).as_ref(), hex("#000000"));
+                cx.color(shapes::pill(r).as_ref(), black);
                 if cx.detailed {
                     // Lens at the (natural) right end of the pill.
                     let (lx, ly) = cx.l.pt(c.right_end(), c.y + c.h / 2.0);
@@ -381,7 +396,14 @@ fn bezel_features(cx: &mut Ctx<'_, '_>) {
     let d = cx.l.device;
     let face = face(cx);
     let s = cx.l.s;
-    for c in d.cutouts.iter().filter(|c| !c.kind.over_display()) {
+    // `island: none` also leaves out the front camera and speaker.
+    let hide = cx.dev.look.hide_island;
+    for c in d
+        .cutouts
+        .iter()
+        .filter(|c| !c.kind.over_display())
+        .filter(|c| !(hide && matches!(c.kind, CutoutKind::Camera | CutoutKind::Speaker)))
+    {
         let (x, y) = cx.l.pt(c.x + c.w / 2.0, c.y + c.h / 2.0);
         let r = c.w.min(c.h) / 2.0 * s;
         match c.kind {
