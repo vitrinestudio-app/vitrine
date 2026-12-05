@@ -49,7 +49,7 @@ Code, Codex, Cursor, Gemini, GitHub Copilot, OpenCode and many more):
 ```sh
 npx skills add vitrinestudio-app/vitrine-agent-skill            # pick agents interactively
 npx skills add vitrinestudio-app/vitrine-agent-skill -g -a claude-code -a codex   # global, chosen agents
-npx skills add vitrinestudio-app/vitrine-agent-skill@v1.0.0     # pin a release
+npx skills add vitrinestudio-app/vitrine-agent-skill@v1.1.0     # pin a release
 npx skills update                                               # later: get the newest version
 ```
 

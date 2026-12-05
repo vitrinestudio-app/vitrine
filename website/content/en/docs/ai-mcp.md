@@ -137,13 +137,14 @@ Install it with the cross-agent `skills` command line tool (Node.js):
 ```sh
 npx skills add vitrinestudio-app/vitrine-agent-skill            # pick your agents interactively
 npx skills add vitrinestudio-app/vitrine-agent-skill -g -a <agent>   # global, for a chosen agent
-npx skills add vitrinestudio-app/vitrine-agent-skill@v1.0.0     # pin a release
+npx skills add vitrinestudio-app/vitrine-agent-skill@v1.1.0     # pin a release
 ```
 
 Without it: copy the folder `skills/vitrine-store-screenshots/` into your
 agent's skills folder (keep the folder name), or – for clients that take
-skill uploads – upload it as a zip. A ready-made zip will be on the
-repository's releases page with the first release. Then ask for something
+skill uploads – upload it as a zip: the ready-made
+[`vitrine-store-screenshots.zip`](https://github.com/vitrinestudio-app/vitrine-agent-skill/releases/latest/download/vitrine-store-screenshots.zip) is attached to every release of
+the repository. Then ask for something
 like "make App Store screenshots for my app in Vitrine Studio".
 
 Source, per-client notes and licence (MIT):

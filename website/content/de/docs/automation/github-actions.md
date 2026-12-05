@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install vitrine
         run: |
-          v=1.0.0
+          v=1.1.0
           base=https://github.com/vitrinestudio-app/vitrine/releases/download/v$v
           curl -sSfLO "$base/vitrine-cli_linux_x86_64.tar.gz"
           curl -sSfL "$base/SHA256SUMS.txt" | grep ' vitrine-cli_linux_x86_64.tar.gz$' | sha256sum -c -
@@ -61,7 +61,7 @@ CLI-Version fest:
 ```yaml
       - uses: vitrinestudio-app/vitrine-github-action@v1
         with:
-          version: 1.0.0
+          version: 1.1.0
           project: store-screens
           validate: true
           export: true
@@ -86,7 +86,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install vitrine
         run: |
-          v=1.0.0
+          v=1.1.0
           base=https://github.com/vitrinestudio-app/vitrine/releases/download/v$v
           curl -sSfLO "$base/vitrine-cli_linux_x86_64.tar.gz"
           curl -sSfL "$base/SHA256SUMS.txt" | grep ' vitrine-cli_linux_x86_64.tar.gz$' | sha256sum -c -

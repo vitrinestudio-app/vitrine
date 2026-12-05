@@ -145,13 +145,14 @@ Installiere ihn mit dem Kommandozeilen-Tool `skills`, das viele Agents kennt
 ```sh
 npx skills add vitrinestudio-app/vitrine-agent-skill            # Agents interaktiv auswählen
 npx skills add vitrinestudio-app/vitrine-agent-skill -g -a <agent>   # global, für einen bestimmten Agent
-npx skills add vitrinestudio-app/vitrine-agent-skill@v1.0.0     # auf ein Release festlegen
+npx skills add vitrinestudio-app/vitrine-agent-skill@v1.1.0     # auf ein Release festlegen
 ```
 
 Ohne das Tool: Kopiere den Ordner `skills/vitrine-store-screenshots/` in den
 Skills-Ordner deines Agents (Ordnername beibehalten), oder lade ihn – bei
-Clients, die Skill-Uploads annehmen – als Zip hoch. Ein fertiges Zip kommt
-mit dem ersten Release auf die Releases-Seite des Repositorys. Dann bitte
+Clients, die Skill-Uploads annehmen – als Zip hoch: Das fertige
+[`vitrine-store-screenshots.zip`](https://github.com/vitrinestudio-app/vitrine-agent-skill/releases/latest/download/vitrine-store-screenshots.zip) hängt an jedem Release des
+Repositorys. Dann bitte
 z. B. um „Mach App-Store-Screenshots für meine App in Vitrine Studio“.
 
 Quelltext, Hinweise je Client und Lizenz (MIT):
