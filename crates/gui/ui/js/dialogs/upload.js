@@ -8,7 +8,10 @@
 //   (remote plan), plan table (target · language · locale · action · images ·
 //   problems), Confirm & upload → per-set progress from `upload-progress`
 //   events → result + "Show log". A run started elsewhere (MCP, another
-//   window) is shown when the dialog opens. Apple: the plan shows the
+//   window) is shown when the dialog opens. While a run (or its result) is
+//   shown, a click next to the dialog does not close it; closed anyway (Escape,
+//   Close), reopening shows the running run again, or its result if it ended
+//   in the meantime. Only one upload dialog is open at a time. Apple: the plan shows the
 //   upload flow (always the App Asset Library, ADR 0019) and each
 //   set's placement; "Show App Store asset types" opens the read-only ref
 //   data (`upload_refdata`) to check the runtime placement groups.
@@ -249,9 +252,19 @@ export async function showAssetTypes(err) {
   body.replaceChildren(h('p', { class: 'muted small' }, fmt(t('upload.asset_types.intro'), { account: r.account, checked: r.mapping_checked })), app, slots, groups, types);
 }
 
+/** The open upload dialog (one at a time). */
+let current = null;
+/** Run id of a run whose dialog was closed before it ended: its result is
+ * shown when the dialog opens again. */
+let unseenRun = null;
+
 export function openUpload() {
   const s = store.get().summary;
   if (!s) return null;
+  if (current) {
+    current.el.focus();
+    return current;
+  }
   let storeTab = null;
   let remote = false;
   let force = false;
@@ -259,6 +272,8 @@ export function openUpload() {
   let running = false;
   let unlisten = [];
   let remoteBox = null;
+  /** Id of the run shown (running or with its result). */
+  let shownRun = null;
 
   const err = errorLine();
   const tabs = h('div', { class: 'tabs up-tabs', role: 'tablist' });
@@ -288,16 +303,24 @@ export function openUpload() {
     footer: [logBtn, h('span', { class: 'spacer' }), closeBtn, cancelBtn, startBtn],
     onClose: () => {
       for (const u of unlisten) u();
+      if (running && shownRun != null) unseenRun = shownRun;
+      current = null;
     },
   });
+  current = m;
 
   async function init() {
     try {
       unlisten.push(await listen('upload-progress', onProgress));
       unlisten.push(await listen('upload-finished', onFinished));
       const status = await api.uploadStatus();
-      if (status.run && (status.run.status === 'running' || status.run.status === 'paused')) showRun(status.run);
-      else await load();
+      const run = status.run;
+      if (run && (run.status === 'running' || run.status === 'paused')) showRun(run);
+      else if (run && run.run_id === unseenRun) {
+        // Ended while the dialog was closed: show how it went.
+        showRun(run);
+        onFinished(run);
+      } else await load();
     } catch (e) {
       err.show(e);
     }
@@ -384,6 +407,8 @@ export function openUpload() {
 
   function showRun(run) {
     running = true;
+    shownRun = run.run_id;
+    m.setSticky(true);
     config.hidden = true;
     result.hidden = true;
     progress.hidden = false;
@@ -391,7 +416,7 @@ export function openUpload() {
     cancelBtn.hidden = false;
     cancelBtn.disabled = false;
     bar = h('progress', { class: 'ex-bar', max: String(run.bytes_total || 1), value: String(run.bytes_done) });
-    line = h('div', { class: 'small up-line' }, t('upload.running'));
+    line = h('div', { class: 'small up-line' }, t(run.status === 'paused' ? 'upload.paused' : 'upload.running'));
     setRows = new Map();
     const rows = run.sets
       .filter((x) => x.status !== 'skipped')
@@ -490,6 +515,7 @@ export function openUpload() {
   function onFinished(run) {
     if (!running) return;
     running = false;
+    if (run.run_id === unseenRun) unseenRun = null;
     for (const x of run.sets) updateSet(x);
     cancelBtn.hidden = true;
     startBtn.hidden = false;
@@ -498,6 +524,8 @@ export function openUpload() {
     const good = run.status === 'completed';
     const processing = run.images_processing ?? 0;
     const backToPlan = (checkStore) => {
+      m.setSticky(false);
+      shownRun = null;
       progress.hidden = true;
       result.hidden = true;
       config.hidden = false;

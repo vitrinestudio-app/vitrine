@@ -185,7 +185,10 @@ Optionen:
 
 **Bestätigen & hochladen** fragt noch einmal nach („… Set(s) mit … Bild(ern)
 gehen zu … und ersetzen die Screenshots dort“) und zeigt dann den Fortschritt
-pro Set. **Upload abbrechen** stoppt jederzeit. Eine Bestätigung gehört
+pro Set. **Upload abbrechen** stoppt jederzeit. Der Upload läuft weiter, wenn
+du den Dialog schließt (ein Klick daneben schließt ihn nicht, solange der
+Upload angezeigt wird): Öffne **In die Stores hochladen…** wieder, um den Fortschritt zu
+sehen, oder das Ergebnis, falls er inzwischen fertig ist. Eine Bestätigung gehört
 genau zu ihrem Plan: Sie gilt 30 Minuten und nur für einen Upload. Vor dem
 Hochladen prüft Vitrine Studio, ob Projekt und Bilder noch genau dem Stand des
 Plans entsprechen. Hast du seitdem etwas geändert oder sind die 30 Minuten

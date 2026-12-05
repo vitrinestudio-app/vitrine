@@ -42,6 +42,13 @@ release notes (`docs/dev/releasing.md`).
   imported Apple bezel or frame pack (drawn unchanged), a browser window
   or `none`.
 
+### Fixed
+
+- **Upload dialog keeps a running upload.** A click next to the upload
+  dialog no longer closes it while an upload is shown. Reopening the dialog
+  shows the running upload again – or its result, if it finished while the
+  dialog was closed – instead of a new plan.
+
 ## [1.0.0] – 2026-11-13
 
 First public release: canvases with pages, device frames (built-in, Apple

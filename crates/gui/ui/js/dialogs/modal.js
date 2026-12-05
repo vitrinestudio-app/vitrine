@@ -11,13 +11,15 @@ import { t } from '../i18n.js';
  * Opens a modal dialog. `body` is a node (or array of nodes); `footer`
  * buttons go at the bottom. Escape / the close button / backdrop click
  * close it (unless `dismissable: false`). Returns `{ el, body, close,
- * closed, setBusy }` (`closed` is a promise resolving when it closes;
- * `setBusy(true)` blocks Escape / close button / backdrop while work runs,
- * `close()` itself still works).
+ * closed, setBusy, setSticky }` (`closed` is a promise resolving when it
+ * closes; `setBusy(true)` blocks Escape / close button / backdrop while work
+ * runs, `setSticky(true)` only the backdrop click (a stray click next to the
+ * dialog must not close it), `close()` itself still works).
  */
 export function openModal({ title, body, footer = [], size = 'medium', dismissable = true, onClose, cls = '' }) {
   const bodyEl = h('div', { class: 'dlg-body' }, body);
   let busy = false;
+  let sticky = false;
   const closeBtn = h('button', { class: 'icon-btn', type: 'button', title: t('project.dialog.close'), onclick: () => !busy && close() }, icon('close'));
   const dlg = h(
     'dialog',
@@ -42,16 +44,19 @@ export function openModal({ title, body, footer = [], size = 'medium', dismissab
     if (dismissable && !busy) close();
   });
   dlg.addEventListener('mousedown', (e) => {
-    if (dismissable && !busy && e.target === dlg) close();
+    if (dismissable && !busy && !sticky && e.target === dlg) close();
   });
   function setBusy(on) {
     busy = Boolean(on);
     closeBtn.disabled = busy;
     dlg.classList.toggle('dlg-busy', busy);
   }
+  function setSticky(on) {
+    sticky = Boolean(on);
+  }
   document.body.append(dlg);
   dlg.showModal();
-  return { el: dlg, body: bodyEl, close, closed, setBusy };
+  return { el: dlg, body: bodyEl, close, closed, setBusy, setSticky };
 }
 
 /**

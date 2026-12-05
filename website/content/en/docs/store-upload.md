@@ -168,7 +168,10 @@ Options:
 
 **Confirm & upload** asks once more ("… set(s) with … image(s) go to … and
 replace the screenshots there"), then shows progress per set. **Cancel
-upload** stops at any time. A confirmation belongs to
+upload** stops at any time. The upload runs on when you close the dialog
+(a click next to it does not close it while the upload is shown): open
+**Upload to stores…** again to see its progress, or its result if it has finished in
+the meantime. A confirmation belongs to
 exactly one plan: it is valid for 30 minutes and for one upload. Before
 uploading, Vitrine Studio checks that the project and the images are still
 exactly as they were in the plan. If you changed something since, or the 30
