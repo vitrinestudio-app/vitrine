@@ -109,6 +109,12 @@ guide pages in both languages.
 - Device field `fold: open|folded` (inspector → Fold) switches between them; it also works after `device_map` (map a phone to `iphone-duo` and fold it per element).
 - Drawing: faint crease line over the inner display and hinge seams in the bezel; the inner camera is under the display and not drawn.
 
+### Full-colour frames (2026-12-05, decision 0037)
+- Device fields for built-in frames: `color: "@token"` (project palette), `bezel_color` (`#hex`, `@name`, `match` = housing colour), `bezel_width` (lu per 1000 lu of natural device width; model default in `catalog_devices.bezel_width`, e.g. ~46 for `iphone-island` incl. the metal rim), `screen_ring: {color, width}`, `island: none` (no island/notch/punch-hole/front camera), `island_color`. All work as variant overrides.
+- `bezel_width` keeps the outer size; the screen aspect changes slightly, so `cover` crops a little more and `screenshot_aspect` may report it.
+- Imported Apple bezels / frame packs, browser and `none`: fields ignored, info `frame_options_ignored`.
+- Inspector: Bezel, Bezel width, Screen ring, Island, Island colour (parametric frames only).
+
 ### Screenshots import
 - Supports Vitrine Studio folder layout, fastlane snapshot output (`de-DE/iPhone 17 Pro Max-01_home.png`), flat folders.
 - Locale `de-DE` → `de` automatically; device name → variant by mapping or pixel size; `01_home` → key `home`.

@@ -166,8 +166,8 @@ With an element selected, the inspector shows its settings. The most important:
 - **Appearance:** *Opacity*, *Layer (z)*, *Clip* (texts are clipped to their
   *Home page* by default), *Visible*, *Shown in targets*, *Shown in
   languages* (e.g. a badge only in the App Store targets).
-- **Device:** *Model*, *Frame*, *Colour*, *Orientation*, *Screenshot* (the
-  key), *Fit*, *Shadow* … – see [Devices & frames](../devices-frames/).
+- **Device:** *Model*, *Frame*, *Colour*, *Bezel*, *Bezel width*, *Screen
+  ring*, *Island*, *Orientation*, *Screenshot* (the key), *Fit*, *Shadow* … – see [Devices & frames](../devices-frames/).
   Next to *Screenshot*, ▾ (<kbd>⌥</kbd> + <kbd>↓</kbd>) lists the keys with
   a thumbnail: first those with a file for the current language and variant,
   then the others. To use a new key, just type it into the field.

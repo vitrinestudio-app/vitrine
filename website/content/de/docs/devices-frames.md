@@ -1,6 +1,6 @@
 ---
 title: Geräte & Frames
-description: "Eingebaute Geräte-Frames, Apple Product Bezels, die du selbst importierst, eigene Frame-Pakete, Geräte-Tausch pro Ziel, Foldables und Uhren."
+description: "Eingebaute Geräte-Frames (auch in Vollfarbe), Apple Product Bezels, die du selbst importierst, eigene Frame-Pakete, Geräte-Tausch pro Ziel, Foldables und Uhren."
 weight: 50
 icon: frame
 ---
@@ -37,7 +37,9 @@ Hersteller. Zwei Stile:
 - **Stilisiert** – flach und schlicht, wenige Details.
 
 Jedes Modell hat seine eigenen Farben (*Black titanium*, *Natural titanium*,
-*Midnight*, *Silver*, *Sage* …), und du kannst jedes `#RRGGBB` eintippen.
+*Midnight*, *Silver*, *Sage* …), und du kannst jedes `#RRGGBB` oder eine
+Projektfarbe (`@accent`) eintippen. Auch Einfassung, Screen-Rand und Island
+lassen sich färben – siehe [Rahmen in Vollfarbe](#full-colour-frames).
 
 **Browserfenster:** Jedes Gerät kann *Fensterrahmen → Browser* bekommen, mit
 einer *URL* und einem *Hell/Dunkel*-Look – praktisch für Web-Apps und
@@ -57,6 +59,46 @@ Wähle ein Gerät aus und sieh in den Inspektor:
 - **Schatten** – ein Schatten-Preset (*soft*, *hard* oder eins aus deinem
   Projekt).
 - Größe: Du stellst die **Breite** ein; die Höhe folgt dem Gerät.
+
+## Rahmen in Vollfarbe {#full-colour-frames}
+
+Store-Screenshots für Kinder- und Familien-Apps zeigen oft Handys mit
+kräftigen, einfarbigen Rahmen – blau, orange oder grün in den Farben der App,
+ohne schwarze Einfassung. Die eingebauten Rahmen (*Stilisiert*,
+*Detailliert*) können das mit ein paar Feldern im Inspektor:
+
+- **Farbe** nimmt auch eine Farbe deines Projekts (`@orange`), so folgt der
+  Rahmen deiner Palette.
+- **Einfassung** – der Rand zwischen Gehäuse und Screen: die des Modells
+  (schwarz), *Gehäusefarbe* oder eine eigene Farbe.
+- **Einfassungsbreite** – in lu pro 1000 lu Gerätebreite (das leere Feld
+  zeigt den Wert des Modells). Der Screen wird innen kleiner oder größer; die
+  Außenmaße des Geräts bleiben, Positionen verschieben sich nicht. Weil sich
+  das Seitenverhältnis des Screens ändert, wird ein Screenshot eventuell etwas
+  stärker beschnitten.
+- **Screen-Rand** – ein schmaler Rand direkt um den Screen, z. B. weiß und
+  6–8 breit (gleiche Einheit). Er gehört zum Rahmen, nicht zum Screen.
+- **Island** – *Keine* lässt Dynamic Island, Notch, Kameraloch und
+  Frontkamera weg, für einen flachen Rahmen; **Island-Farbe** färbt sie.
+
+```yaml
+- id: phone-felix
+  kind: device
+  model: iphone-island
+  frame: stylized
+  color: "@blue"
+  bezel_color: match          # gleiche Farbe wie das Gehäuse
+  bezel_width: 60
+  screen_ring: {color: "#FFFFFF", width: 7}
+  island: none
+  screenshot: chat-felix
+  width: 812
+```
+
+Jedes Feld geht auch als Varianten-Override (ein anderer Look für Google
+Play). Apple-Bezels und Frame-Pakete werden unverändert gezeichnet; die
+Prüfung `frame_options_ignored` weist darauf hin, wenn die Felder dort
+gesetzt sind.
 
 Den Standard-Frame des Projekts findest du unter **Projekteinstellungen →
 Allgemein → Frame-Stil**; neue Projekte starten mit der Vorgabe aus den

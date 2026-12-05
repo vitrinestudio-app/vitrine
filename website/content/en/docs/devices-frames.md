@@ -1,6 +1,6 @@
 ---
 title: Devices & frames
-description: "Built-in device frames, Apple Product Bezels you import yourself (and store in a private project for CI), your own frame packs, device swaps per target, foldables and watches."
+description: "Built-in device frames (also in full colour), Apple Product Bezels you import yourself (and store in a private project for CI), your own frame packs, device swaps per target, foldables and watches."
 weight: 50
 icon: frame
 ---
@@ -34,7 +34,9 @@ they look like the real devices but contain no vendor graphics. Two styles:
 - **Stylized** – flat and simple, few details.
 
 Each model has its own colours (*Black titanium*, *Natural titanium*,
-*Midnight*, *Silver*, *Sage* …) and you can type any `#RRGGBB`.
+*Midnight*, *Silver*, *Sage* …) and you can type any `#RRGGBB` or a project
+colour (`@accent`). Bezel, screen ring and island can be coloured too – see
+[Full-colour frames](#full-colour-frames).
 
 **Browser windows:** any device can get *Chrome → Browser* with a *URL* and a
 *Light/dark* look – handy for web apps and Mac screenshots on a website.
@@ -52,6 +54,44 @@ Select a device and look at the inspector:
   different aspect fills the display.
 - **Shadow** – a shadow preset (*soft*, *hard* or one of your project's).
 - Size: set the **width**; the height follows the device.
+
+## Full-colour frames {#full-colour-frames}
+
+Store screenshots for kids' and family apps often show phones in a bold,
+single colour – blue, orange or green in the app's colours, without a black
+border. The built-in frames (*Stylized*, *Detailed*) do that with a few
+fields in the inspector:
+
+- **Colour** also takes a colour of your project (`@orange`), so the frame
+  follows your palette.
+- **Bezel** – the border between housing and screen: the model's (black),
+  *Housing colour* or your own colour.
+- **Bezel width** – in lu per 1000 lu of device width (the empty field shows
+  the model's value). The screen shrinks or grows inside; the outer size of
+  the device stays, so positions don't move. A screenshot may be cropped a
+  little more as the screen's aspect changes.
+- **Screen ring** – a narrow ring right around the screen, e.g. white,
+  6–8 wide (same unit). It belongs to the frame, not the screen.
+- **Island** – *None* leaves out the Dynamic Island, notch, punch-hole and
+  front camera, for a flat frame; **Island colour** colours them.
+
+```yaml
+- id: phone-felix
+  kind: device
+  model: iphone-island
+  frame: stylized
+  color: "@blue"
+  bezel_color: match          # same colour as the housing
+  bezel_width: 60
+  screen_ring: {color: "#FFFFFF", width: 7}
+  island: none
+  screenshot: chat-felix
+  width: 812
+```
+
+Each field works in a variant override too (a different look for Google
+Play). Apple bezels and frame packs are drawn unchanged; the check
+`frame_options_ignored` says so when these fields are set there.
 
 The project's default frame is in **Project settings → General → Frame
 style**; new projects start with the default from the app settings (*Frame

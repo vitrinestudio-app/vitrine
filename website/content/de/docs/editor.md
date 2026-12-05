@@ -182,8 +182,9 @@ wichtigsten:
 - **Darstellung:** *Deckkraft*, *Ebene (z)*, *Beschnitt* (Texte werden
   standardmäßig auf ihre *Heimatseite* beschnitten), *Sichtbar*, *In Zielen*,
   *In Sprachen* (z. B. ein Badge nur in den App-Store-Zielen).
-- **Gerät:** *Modell*, *Rahmen*, *Farbe*, *Ausrichtung*, *Screenshot* (der
-  Schlüssel), *Einpassung*, *Schatten* … – siehe
+- **Gerät:** *Modell*, *Rahmen*, *Farbe*, *Einfassung*, *Einfassungsbreite*,
+  *Screen-Rand*, *Island*, *Ausrichtung*, *Screenshot* (der Schlüssel),
+  *Einpassung*, *Schatten* … – siehe
   [Geräte & Frames](../devices-frames/). Neben *Screenshot* öffnet ▾
   (<kbd>⌥</kbd> + <kbd>↓</kbd>) die Liste der Schlüssel mit Vorschaubild:
   oben die mit einer Datei für die aktuelle Sprache und Variante, darunter

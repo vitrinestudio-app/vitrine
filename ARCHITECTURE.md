@@ -295,7 +295,7 @@ Common: `id`, `kind`, `page`, `lock_page`, `locked`, `at`, `width`,
 | Kind | Specific fields |
 |---|---|
 | `background` | `fill` – fills its home page exactly (per-page colour/photo) |
-| `device` | `model`, `orientation`, `frame`, `bezel`, `color`, `fold` (`open`/`folded`), `chrome: browser`, `url`, `appearance` (`light`/`dark` browser chrome), `screenshot`, `fit` (`cover`/`contain`/`stretch`), `shadow` |
+| `device` | `model`, `orientation`, `frame`, `bezel`, `color` (variant, `@name`, `#hex`), `bezel_color`, `bezel_width`, `screen_ring`, `island`, `island_color`, `fold` (`open`/`folded`), `chrome: browser`, `url`, `appearance` (`light`/`dark` browser chrome), `screenshot`, `fit` (`cover`/`contain`/`stretch`), `shadow` |
 | `text` | `text` (key), `style`, `box: {top, left, right, bottom}` (margins) or free box (`at` + `width` [+ `height`]), `align`, `valign`, `fit: {shrink_to, max_lines}`, `font_size`, `color`, `stroke`, `glow`, `shadow`, `hyphenate`, `langs: {<lang>: patch}` |
 | `image` | `asset` (PNG/JPEG/SVG path), `width`, `height`, `fit`, `shadow`, `clip_to` |
 | `shape` | `shape` (`rect`/`ellipse`/`line`), `radius`, `fill`, `stroke`, `shadow` |
@@ -710,8 +710,14 @@ No vendor graphics ship with Vitrine Studio or live in this repository.
    `detailed`, any colour. Device-local lu: the outer box (incl. base or
    stand) has exactly the resolved element size. Landscape = the portrait
    frame rotated; screenshots are never rotated. Without a screenshot the
-   screen shows a placeholder with the key. Guide:
-   `docs/dev/adding-devices.md`.
+   screen shows a placeholder with the key. Per element the look can
+   change (decision 0037): `color` also takes `@name`; `bezel_color`
+   (`#hex`/`@name`/`match` = housing colour), `bezel_width` (lu per 1000 lu
+   of natural device width; the display moves inside the unchanged outer
+   size via `Device::with_bezel_width`, so `frame_metrics`, `layout_report`
+   and the checks follow), `screen_ring`, `island: auto|none`,
+   `island_color`. Imported frames, browser and `none` ignore them (info
+   `frame_options_ignored`). Guide: `docs/dev/adding-devices.md`.
 2. **Imported vendor bezels** (`core::frame_import`, `frame: imported:apple`):
    the user downloads Apple's Product Bezels and imports a folder, zip or
    mounted DMG (DMGs with a licence agreement must be opened in Finder first;
@@ -1533,3 +1539,4 @@ Code comments also cite `KONZEPT §n`. The German concept is archived at
 | 0034 | 2026-11-13 | Required App Store sets are checked from `targets.yaml` (`requirement: required` per preset platform; iPad/Mac only once the project has such targets): warn `required_store_set_missing` (allowable via `checks.off` only) + non-blocking upload readiness step | 8, 10 |
 | 0035 | 2026-11-13 | The App Asset Library is the only Apple upload flow (owner verified real uploads with it). The screenshot-set flow (`appScreenshotSets`/`appScreenshots`, MD5 checksums) and the `store.apple.upload_flow` setting are removed; old projects with `upload_flow: auto\|asset_library\|screenshot_sets` still load (key ignored, dropped on save); logged plans with `flow: screenshot_sets` still display. Replaces the `upload_flow` part of 0019 | 3, 10 |
 | 0036 | 2026-11-13 | `required_store_set_missing` covers Google Play too, from the same `requirement: required` data: phone screenshots (`phoneScreenshots`) and the feature graphic (`featureGraphic`) once the project has Play targets or `store.google`; presets sharing a slot reported once; non-blocking readiness step on the Google tab. Extends 0034 | 8, 10 |
+| 0037 | 2026-12-05 | Full-colour device frames: device `color` accepts `@name`; new element fields `bezel_color` (`match` = housing colour), `bezel_width` (lu per 1000 lu of natural width, outer size fixed, display inset on every side by the same delta, over-display cutouts move with the top edge), `screen_ring {color, width}` (frame, not screen), `island: auto\|none`, `island_color`; parametric frames only, imported frames stay unchanged (info `frame_options_ignored`). No `frame: flat` preset yet | 7 |

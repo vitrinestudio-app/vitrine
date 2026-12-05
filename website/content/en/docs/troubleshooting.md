@@ -41,6 +41,7 @@ common ones:
 | `store_size`, `store_count`, `store_format` | error | the size, number of images or format is not accepted by the store slot (too few images is a warning). |
 | `required_store_set_missing` | warning | the project goes to a store but lacks something that store requires. App Store: the iPhone 6.3″ set (`ios-iphone-63`), the iPad 13″ set (`ios-ipad-13`, only once the project has iPad targets) or the Mac set. Google Play: phone screenshots (`play-phone`) or the feature graphic (`play-feature-graphic`, a banner). Add the target from that [preset](../targets/#presets). Export and upload still work; the store won't submit or publish without it. |
 | `imported_frame_missing` | info | Apple bezels or a frame pack aren't installed here – the built-in frame is drawn. |
+| `frame_options_ignored` | info | `bezel_color`, `bezel_width`, `screen_ring` or `island` are set on a device without a built-in bezel: Apple bezels and frame packs are drawn unchanged, browser windows and `none` have no bezel. |
 | `imported_frame_not_stored` | info | a target draws Apple bezels only this computer has – CI would draw the built-in frame; [store them in the project](../devices-frames/#apple-bezels-in-ci). |
 | `stored_frames_stale` | info | bezels stored in the project are no longer used, or this computer has a newer import – update the stored frames. |
 | `imported_frames_stored` | info | the project stores Apple bezels – keep the repository private. |

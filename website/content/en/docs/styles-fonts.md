@@ -12,7 +12,7 @@ settings → Styles**.
 ## Colours
 
 Name your colours once (`accent`, `ink`, `paper` …) and use them everywhere as
-`@accent` – in text styles, fills, outlines. Changing the colour changes every
+`@accent` – in text styles, fills, outlines, device frames. Changing the colour changes every
 use. Plain colours are `#RRGGBB` or `#RRGGBBAA` (with transparency).
 
 ## Text styles

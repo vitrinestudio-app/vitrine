@@ -12,7 +12,7 @@ jede Überschrift auf jeder Leinwand, in jeder Sprache folgt. Sie stehen unter
 ## Farben {#colours}
 
 Benenne deine Farben einmal (`accent`, `ink`, `paper` …) und nutze sie überall
-als `@accent` – in Textstilen, Füllungen, Konturen. Änderst du die Farbe,
+als `@accent` – in Textstilen, Füllungen, Konturen, Geräterahmen. Änderst du die Farbe,
 ändert sich jede Verwendung. Einfache Farben sind `#RRGGBB` oder `#RRGGBBAA`
 (mit Transparenz).
 
