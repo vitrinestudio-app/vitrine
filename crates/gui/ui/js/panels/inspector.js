@@ -535,13 +535,54 @@ export function mount(el, ctx) {
     } else {
       const swatches = dev?.swatches ?? [];
       const defLabel = swatches.find((s) => s.name === dev?.default_color)?.label ?? dev?.default_color;
-      const custom = current && current.startsWith('#') ? current : '';
+      const custom = current && (current.startsWith('#') || current.startsWith('@')) ? current : '';
       colorControls = [
         h('div', { class: 'insp-swatches' }, defaultButton(`${t('inspector.default')}${defLabel ? ` (${defLabel})` : ''}`), ...swatches.map((s) => swatchButton(s.name, s.label, s.hex))),
-        colorInput({ key: 'color', value: custom, palette: {}, swatches: [], optional: true, placeholder: t('inspector.color.custom'), t, onCommit: (v) => set({ color: v }) }),
+        colorInput({ key: 'color', value: custom, palette: palette(), swatches: [], optional: true, placeholder: t('inspector.color.custom'), t, onCommit: (v) => set({ color: v }) }),
       ];
     }
     rows.push(row(t('inspector.color'), colorControls, { field: 'color', info, wide: true }));
+    // Frame look (built-in frames with a bezel only; imported frames are
+    // drawn unchanged): bezel colour and width, screen ring, island.
+    if (!isImported && dev?.bezel_width != null) {
+      // Default / housing colour (`match`) / own colour (#hex or @token).
+      const partColor = (field, value, defLabel, onSet) => {
+        const mode = value == null ? '' : value === 'match' ? 'match' : 'custom';
+        const options = [
+          { value: '', label: defLabel },
+          { value: 'match', label: t('inspector.part.match') },
+          { value: 'custom', label: t('inspector.part.custom') },
+        ];
+        return [
+          selectInput({ key: `${field}.mode`, options, value: mode, title: t(`inspector.${field}`), onChange: (v) => onSet(v === '' ? null : v === 'match' ? 'match' : '#FFFFFF') }),
+          mode === 'custom' ? colorInput({ key: field, value, palette: palette(), t, onCommit: (v) => onSet(v ?? '#FFFFFF') }) : null,
+        ];
+      };
+      rows.push(row(t('inspector.bezel_color'), partColor('bezel_color', e.bezel_color ?? null, `${t('inspector.default')} (${t('inspector.part.model')})`, (v) => set({ bezel_color: v })), { field: 'bezel_color', info, wide: true }));
+      rows.push(
+        row(
+          t('inspector.bezel_width'),
+          numberInput({ key: 'bezel_width', value: e.bezel_width ?? null, optional: true, placeholder: String(dev.bezel_width), min: 0, max: 150, precision: 1, title: t('inspector.bezel_width.hint'), onCommit: (v) => set({ bezel_width: v }) }).el,
+          { field: 'bezel_width', info },
+        ),
+      );
+      const ring = e.screen_ring ?? null;
+      rows.push(
+        row(
+          t('inspector.screen_ring'),
+          [
+            ...partColor('screen_ring', ring?.color ?? null, t('inspector.screen_ring.off'), (v) => set({ screen_ring: v == null ? null : { color: v, width: ring?.width || 6 } })),
+            ring ? numberInput({ key: 'screen_ring.width', label: 'W', value: ring.width, min: 0, max: 100, precision: 1, title: t('inspector.bezel_width.hint'), onCommit: (v) => set({ screen_ring: v ? { color: ring.color, width: v } : null }) }).el : null,
+          ],
+          { field: 'screen_ring', info, wide: true },
+        ),
+      );
+      const islands = [{ value: '', label: `${t('inspector.default')} (${t('inspector.island.auto')})` }, { value: 'none', label: t('inspector.island.none') }];
+      rows.push(row(t('inspector.island'), selectInput({ key: 'island', options: islands, value: e.island === 'none' ? 'none' : '', title: t('inspector.island'), onChange: (v) => set({ island: v || null }) }), { field: 'island', info }));
+      if (e.island !== 'none') {
+        rows.push(row(t('inspector.island_color'), partColor('island_color', e.island_color ?? null, `${t('inspector.default')} (${t('inspector.island_color.black')})`, (v) => set({ island_color: v })), { field: 'island_color', info, wide: true }));
+      }
+    }
     const orients = [{ value: '', label: `${t('inspector.default')}${dev ? ` (${t(`inspector.orientation.${dev.natural}`)})` : ''}` }, ...(dev?.orientations ?? ['portrait', 'landscape']).map((x) => ({ value: x, label: t(`inspector.orientation.${x}`) }))];
     rows.push(row(t('inspector.orientation'), selectInput({ key: 'orientation', options: orients, value: e.orientation ?? '', title: t('inspector.orientation'), onChange: (v) => set({ orientation: v || null }) }), { field: 'orientation', info }));
     if (dev?.fold) {
