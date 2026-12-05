@@ -13,13 +13,15 @@ release notes (`docs/dev/releasing.md`).
 
 ## [Unreleased]
 
+## [1.1.1] – 2026-12-05
+
 ### Fixed
 
 - **In-app update no longer hangs on "Installing…"** (macOS, Linux) when
   the MCP server is switched on: the update was installed, but the app did
-  not restart. Updating *from* 1.1.0 and later is fixed; when updating from
-  an older version hangs, quit the app and start it again – the new version
-  is already installed.
+  not restart. Updates from 1.1.1 on restart normally. The update *to*
+  1.1.1 from 1.0.0 or 1.1.0 can still hang this way once: quit the app and
+  start it again – 1.1.1 is already installed.
 
 ## [1.1.0] – 2026-12-05
 
@@ -66,6 +68,7 @@ Product Bezels, frame packs), texts and translations, targets and
 variants, design checks, export (own and fastlane layout), upload to App
 Store Connect and Google Play, templates, MCP server, command line tool.
 
-[Unreleased]: https://github.com/vitrinestudio-app/vitrine/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/vitrinestudio-app/vitrine/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/vitrinestudio-app/vitrine/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/vitrinestudio-app/vitrine/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/vitrinestudio-app/vitrine/releases/tag/v1.0.0

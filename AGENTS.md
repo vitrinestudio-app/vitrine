@@ -295,8 +295,8 @@ checked-in text normalise `\r\n` anyway.
 
 ## Current state
 
-Version 1.1.0 (full-colour device frames, Android foldables + Google Play
-foldable targets, upload dialog fix). The first public release was 1.0.0
+Version 1.1.1 (1.1.0: full-colour device frames, Android foldables +
+Google Play foldable targets, upload dialog fix; 1.1.1: in-app update hang). The first public release was 1.0.0
 (2026-11-13; there is no public 0.x). The features are built (phases 0–6);
 Phase 7 is the release work: signing, website downloads and gallery going
 live, integrations, store test runs. Details and
