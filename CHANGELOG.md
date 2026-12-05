@@ -13,6 +13,8 @@ release notes (`docs/dev/releasing.md`).
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-05
+
 ### Added
 
 - **Full-colour device frames.** Built-in frames (*Stylized*, *Detailed*)
@@ -56,5 +58,6 @@ Product Bezels, frame packs), texts and translations, targets and
 variants, design checks, export (own and fastlane layout), upload to App
 Store Connect and Google Play, templates, MCP server, command line tool.
 
-[Unreleased]: https://github.com/vitrinestudio-app/vitrine/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/vitrinestudio-app/vitrine/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/vitrinestudio-app/vitrine/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/vitrinestudio-app/vitrine/releases/tag/v1.0.0

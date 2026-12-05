@@ -26,7 +26,7 @@ command line tool and the MCP server work on the same core.
 
 ## Status
 
-**Version 1.0.0** – the first stable release. Downloads are on
+**Version 1.1.0** (first stable release: 1.0.0). Downloads are on
 [GitHub Releases](https://github.com/vitrinestudio-app/vitrine/releases/latest)
 and the [download page](https://www.vitrinestudio.app/download/):
 
