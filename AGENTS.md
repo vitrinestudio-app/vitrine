@@ -231,7 +231,7 @@ VITRINE_UPDATE_GOLDEN=1 cargo test -p vitrine-render --test golden
 hugo server
 hugo --minify -d /tmp/site && python3 scripts/check-links.py /tmp/site
 scripts/docs/cli-help.sh                      # (repo root) after changing CLI commands/flags
-LW_DEPLOY_TOKEN=lwd_… website/scripts/deploy.sh [--live]   # (repo root) build, check, upload to LebensWert Hosting
+website/scripts/deploy.sh [--live]            # (repo root) build, check, upload to LebensWert Hosting; token in website/.env
 
 # website app screenshots (Node >= 22, Chrome, release dev bridge + CLI; website/README.md)
 node scripts/docs/app-screenshots.mjs init --root /tmp/vitrine-shots    # sample projects, once

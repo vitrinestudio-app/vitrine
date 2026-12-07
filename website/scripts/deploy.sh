@@ -8,13 +8,21 @@
 #   … --message "v1.1.1 downloads"                                 # note in the history
 #
 # Extra arguments go to lebenswert-deploy unchanged. The token is only read
-# from the environment (never as an argument). Needs Hugo and Node >= 20.
+# from the environment (never as an argument); if it is not set there, it is
+# taken from website/.env (git-ignored), e.g. `LW_DEPLOY_TOKEN=lwd_…`.
+# Needs Hugo and Node >= 20.
 set -eu
 
 cd "$(dirname "$0")/.."
 
+if [ -z "${LW_DEPLOY_TOKEN:-}" ] && [ -f .env ]; then
+  set -a
+  . ./.env
+  set +a
+fi
+
 if [ -z "${LW_DEPLOY_TOKEN:-}" ]; then
-  echo "LW_DEPLOY_TOKEN is not set" >&2
+  echo "LW_DEPLOY_TOKEN is not set (environment or website/.env)" >&2
   exit 2
 fi
 

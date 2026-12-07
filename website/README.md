@@ -272,15 +272,21 @@ the portal's CLI `lebenswert-deploy` (served by the portal, not npm; needs
 Node >= 20), wrapped by `scripts/deploy.sh`: it builds a clean `public/`
 with `hugo --minify`, runs the link checker and uploads `public/`.
 
+The token (portal, "So nutzt du das Token") is read from the environment
+or, if unset there, from `website/.env` (git-ignored; never as an argument):
+
 ```sh
-# token from the portal ("So nutzt du das Token"); only from the environment
-export LW_DEPLOY_TOKEN=lwd_…
+printf 'LW_DEPLOY_TOKEN=lwd_…\n' > website/.env && chmod 600 website/.env   # once
+```
+
+```sh
 website/scripts/deploy.sh                       # upload, wait until the test address is ready
 website/scripts/deploy.sh --live                # … and switch live (token with scope live)
 website/scripts/deploy.sh --live --message "…"  # note in the history (≤ 200 chars)
 ```
 
-Other calls of the CLI (run in `website/`, the token in the environment):
+Other calls of the CLI (run in `website/`; these need the token in the
+environment, e.g. `set -a; . ./.env; set +a`):
 
 ```sh
 npx --yes https://hosting.lebenswert.earth/downloads/lebenswert-deploy.tgz status            # recent releases
