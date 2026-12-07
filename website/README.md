@@ -264,20 +264,38 @@ Build checks while `hugo server` runs: build into a temporary folder and
 point the link checker at it: `hugo --minify -d /tmp/site && python3
 scripts/check-links.py /tmp/site`.
 
-## Deployment (not set up yet)
+## Deployment
 
-The owner's other Hugo sites are deployed as static files: `hugo --minify`
-(or `hugo --gc`), then upload `public/` via SFTP to the web server
-(`.vscode/sftp.json` with `"context": "public"` and
-`"remotePath": "/var/www/www_<domain>"`), nginx serves the folder; redirects
-live in a `deploy/nginx-*.conf` snippet. The same pattern fits here:
+The site is hosted on LebensWert Hosting (<https://hosting.lebenswert.earth>,
+site `vitrinestudio.app`, set in `lebenswert.json`). The upload goes through
+the portal's CLI `lebenswert-deploy` (served by the portal, not npm; needs
+Node >= 20), wrapped by `scripts/deploy.sh`: it builds a clean `public/`
+with `hugo --minify`, runs the link checker and uploads `public/`.
 
-1. Point `www.vitrinestudio.app` (and a redirect from `vitrinestudio.app`)
-   at the web server, TLS certificate.
-2. `cd website && hugo --minify`, upload `public/` to e.g.
-   `/var/www/www_vitrinestudio_app`.
-3. nginx: serve `404.html` as the error page; long cache headers for
-   `/css/`, `/js/` (fingerprinted), `/fonts/` and processed images.
+```sh
+# token from the portal ("So nutzt du das Token"); only from the environment
+export LW_DEPLOY_TOKEN=lwd_…
+website/scripts/deploy.sh                       # upload, wait until the test address is ready
+website/scripts/deploy.sh --live                # … and switch live (token with scope live)
+website/scripts/deploy.sh --live --message "…"  # note in the history (≤ 200 chars)
+```
+
+Other calls of the CLI (run in `website/`, the token in the environment):
+
+```sh
+npx --yes https://hosting.lebenswert.earth/downloads/lebenswert-deploy.tgz status            # recent releases
+npx --yes https://hosting.lebenswert.earth/downloads/lebenswert-deploy.tgz rollback [--to N] # live back to the previous / release N
+npx --yes https://hosting.lebenswert.earth/downloads/lebenswert-deploy.tgz whoami            # site, scopes, expiry of the token
+```
+
+Exit codes: 0 ok, 1 error (network, timeout, deployment failed), 2 wrong
+call, 3 rejected (archive unsafe or too large, nothing to roll back), 4 token
+or rights. `LW_DEPLOY_PACKAGE` overrides the package URL, e.g. the pinned
+`…/lebenswert-deploy-1.0.0.tgz` (version and SHA-256 are in the portal);
+`LW_DEPLOY_URL` points the CLI at a test portal (`https://` only).
+
+Rebuild and deploy after every change that should go live, e.g. new
+download links after a release or a refreshed gallery snapshot.
 
 ## Current images
 

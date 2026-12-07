@@ -231,6 +231,7 @@ VITRINE_UPDATE_GOLDEN=1 cargo test -p vitrine-render --test golden
 hugo server
 hugo --minify -d /tmp/site && python3 scripts/check-links.py /tmp/site
 scripts/docs/cli-help.sh                      # (repo root) after changing CLI commands/flags
+LW_DEPLOY_TOKEN=lwd_… website/scripts/deploy.sh [--live]   # (repo root) build, check, upload to LebensWert Hosting
 
 # website app screenshots (Node >= 22, Chrome, release dev bridge + CLI; website/README.md)
 node scripts/docs/app-screenshots.mjs init --root /tmp/vitrine-shots    # sample projects, once
@@ -288,7 +289,7 @@ checked-in text normalise `\r\n` anyway.
 | `docs/api/API.md`, `docs/api/DEPLOY.md` | gallery API, server deployment |
 | `docs/dev/releasing.md` | releases, signing, secrets |
 | `docs/dev/adding-devices.md` | adding devices and frames |
-| `website/README.md` | website structure, screenshots (how to take them: "Taking the app screenshots"), gallery page, deployment |
+| `website/README.md` | website structure, screenshots (how to take them: "Taking the app screenshots"), gallery page, deployment (LebensWert Hosting, `scripts/deploy.sh`) |
 | `integrations/README.md` | CI integrations and agent skill: homes, status, sync |
 | `CONTRIBUTING.md`, `CLA.md` | contribution rules, CLA |
 | `website/content/{en,de}/docs/` | the user guide |

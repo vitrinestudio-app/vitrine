@@ -283,14 +283,17 @@ All need a published release with CLI archives (7.3). Doc:
       DevOps extension (STATUS (g4)).
 
 ## 7.5 Website www.vitrinestudio.app
-Doc: `website/README.md` (TODO section, deployment).
-- [ ] **Owner** – hosting (Hetzner) and deploy: DNS for `www` and the apex
-      `vitrinestudio.app` (redirect to `www`), TLS certificates, nginx
-      (404 page, cache headers for fingerprinted CSS/JS/fonts/images),
-      upload of `hugo --minify` output (SFTP pattern of the other sites) –
-      or a CI deploy job (**Agent** can write one; owner provides the
-      deploy key as a secret). Rebuild after approving templates (gallery
-      snapshot).
+Doc: `website/README.md` (section "Deployment").
+- [x] **Agent** – deploy via LebensWert Hosting (2026-12-07):
+      `website/lebenswert.json` (site `vitrinestudio.app`, folder
+      `public`) and `website/scripts/deploy.sh` (clean `hugo --minify`,
+      link check, `lebenswert-deploy`; `--live` switches live). Replaces
+      the SFTP upload.
+- [ ] **Owner** – site `vitrinestudio.app` in the portal with domain/DNS
+      for `www` and the apex (redirect to `www`), a deploy token
+      (`LW_DEPLOY_TOKEN`, scope live), first deploy; check the 404 page
+      and the apex redirect on the test address. Rebuild + deploy after
+      approving templates (gallery snapshot) and after each release.
 - [x] **Owner + Agent** – legal pages: Impressum and Datenschutz complete
       (2026-11-13, merged a2e5b45; German binding, English translation;
       owner answers filled: info@grove.eco, Hetzner Germany + AVV,
